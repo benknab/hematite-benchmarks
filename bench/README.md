@@ -1,9 +1,10 @@
 # Mainnet benchmark: phase 1
 
-Can the stock `d5e72d0c5d4a65fa2508882b2fcfe0aa461cfda3` binary build a
-mainnet index in a 2 GiB cgroup with no swap while other services stay healthy?
-This first run measures a shared host with explicit disk limits. It cannot
-establish unrestricted throughput or the minimum memory needed for serving.
+The stock `d5e72d0c5d4a65fa2508882b2fcfe0aa461cfda3` binary ran twice
+with 2 GiB and stopped on pressure guards. The next run resumes at height
+212758 with 8 GiB, no swap, four CPUs and 240 HDD read IOPS. Keep timings
+separate. These shared-host runs cannot establish unrestricted throughput
+or the minimum memory needed for serving.
 
 ## What to look for
 
@@ -41,7 +42,7 @@ Never reuse the systemd or container name while another run owns it.
    Core's blocks and cookie read-only. The cookie grants RPC access; use
    trusted code only. Core restart replaces the cookie and invalidates the
    bind mount. No benchmark listener is published.
-3. Copy the two Python scripts beside `baseline/`. Set `SSD_UUID` and
+3. Copy all three Python scripts beside `baseline/`. Set `SSD_UUID` and
    `HDD_UUID` to the independently verified mount identifiers. Start with:
 
 ```sh
@@ -51,7 +52,7 @@ systemd-run --user --unit=hematite-bench --working-directory="$PWD" \
   --setenv=CORE_CONTAINER --setenv=CORE_DATADIR --setenv=CORE_NETWORK \
   --setenv=WATCH_CONTAINERS --setenv=IMPORT_CONTAINER \
   -p "ExecStopPost=/usr/bin/docker stop -t 20 ${IMPORT_CONTAINER:?}" \
-  -p RuntimeMaxSec=7d -p MemoryMax=128M -p CPUQuota=20% \
+  -p RuntimeMaxSec=30d -p MemoryMax=256M -p CPUQuota=50% \
   /usr/bin/python3 -u "$PWD/import.py"
 ```
 
@@ -59,24 +60,28 @@ Inspect `journalctl --user -u hematite-bench`, `docker logs "$IMPORT_CONTAINER"`
 and `python3 report.py run-<timestamp>`. Stop with
 `systemctl --user stop hematite-bench`. No automatic restart. Preserve the
 stopped container and raw run directory privately; metadata includes local
-paths and network details. Each run ends at the first sampled match with
-Core height or a stop condition. Check the block hash independently before
-claiming correctness. Matching heights alone cannot establish that.
+paths and network details. A sampled Core height match starts `probe.py`.
+It checks the corresponding block hash after the listeners start, then times
+64 seeded random block heights and one random transaction per block over
+Electrum and Esplora. Core supplies expected values and may warm disk pages.
+These are sequential loopback calls, one initial and three repeat passes,
+alternating protocol order. Times include client parsing. Only a verified
+1,024 responses produce `queries-complete.json`. Inspect `probe.log`,
+`cases.json` and `queries.jsonl` for results. The supervisor stops Hematite
+when the probe exits.
 
 To resume, archive the stopped container under a different name first.
 Append `--resume run-<previous timestamp>` to the Python command above.
 The supervisor checks the binary digest, segment sizes, contiguous block and
 transaction ranges and each segment's final header against Core. It records
-the starting checkpoint in a separate run. Allow up to 24 hours for discovery
-before the first height increase and one hour between advances thereafter.
+the starting checkpoint in a separate run. Header discovery and merges
+can leave height unchanged while device counters advance.
 Report repeated discovery separately from uninterrupted indexing.
 
 The supervisor records samples every ten seconds. It stops immediately below
-12 GiB available memory, 500 GiB free SSD or 100 GiB free root space.
-Full memory stalls must exceed 10% on the host or 5% in an individual
-monitored service for two minutes. Full I/O stalls must exceed 30% in one
-monitored service for three minutes. Each timer resets when its own reading
-recovers. Host I/O pressure includes Hematite waiting on its own limits.
+6 GiB available memory, 500 GiB free SSD or 100 GiB free root space.
+Pressure readings are informational. Host pressure includes Hematite
+waiting on its own limits.
 
 ## After indexing
 

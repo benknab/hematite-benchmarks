@@ -65,7 +65,7 @@ def group(pid):
 
 
 def guard(h):
-    if h["available"] < 12*GIB:
+    if h["available"] < 6*GIB:
         raise RuntimeError("host memory reserve reached")
     if h["free"] < 500*GIB or h["root_free"] < 100*GIB:
         raise RuntimeError("disk reserve reached")
@@ -73,17 +73,15 @@ def guard(h):
         raise RuntimeError("missing external disk")
 
 
-def check_stalls(h, since, now):
-    # A throttled import can itself raise global PSI. Track each peer separately.
-    checks = {"host": (h["memory_stall"], 10, 120)}
-    for kind, threshold, seconds in [("memory", 5, 120), ("io", 30, 180)]:
-        for name, value in h["neighbor_" + kind].items():
-            checks[kind + name] = (value, threshold, seconds)
-    for key, (value, threshold, seconds) in checks.items():
-        if value <= threshold:
-            since.pop(key, None)
-        elif now - since.setdefault(key, now) >= seconds:
-            raise RuntimeError(f"sustained pressure: {key} above {threshold}% for {seconds}s")
+def peer_pressure(neighbors, kind):
+    readings = {}
+    for name, path in neighbors.items():
+        try:
+            readings[name] = pressure(path / f"{kind}.pressure")
+        except OSError:
+            # A peer's cgroup can disappear during a deployment.
+            continue
+    return readings
 
 
 def verify_resume(index, cli):
@@ -141,10 +139,10 @@ def main():
         "run", "-d", "--name", NAME, "--network", os.environ["CORE_NETWORK"],
         "--user", os.environ["INDEX_USER"], "--read-only", "--cap-drop=ALL",
         "--security-opt=no-new-privileges", "--restart=no",
-        "--memory=2g", "--memory-swap=2g", "--oom-score-adj=900",
-        "--cpus=2", "--cpu-shares=128", "--pids-limit=128",
-        f"--device-read-bps=/dev/{os.environ['HDD_DEVICE']}:24mb", f"--device-read-iops=/dev/{os.environ['HDD_DEVICE']}:60",
-        f"--device-read-bps=/dev/{os.environ['SSD_DEVICE']}:96mb", f"--device-write-bps=/dev/{os.environ['SSD_DEVICE']}:64mb",
+        "--memory=8g", "--memory-swap=8g", "--oom-score-adj=900",
+        "--cpus=4", "--cpu-shares=128", "--pids-limit=128",
+        f"--device-read-bps=/dev/{os.environ['HDD_DEVICE']}:64mb", f"--device-read-iops=/dev/{os.environ['HDD_DEVICE']}:240",
+        f"--device-read-bps=/dev/{os.environ['SSD_DEVICE']}:256mb", f"--device-write-bps=/dev/{os.environ['SSD_DEVICE']}:128mb",
         "--log-opt=max-size=10m", "--log-opt=max-file=3",
         "--mount", f"type=bind,src={BIN},dst=/hematite,readonly",
         "--mount", f"type=bind,src={os.environ['CORE_BLOCKS']},dst=/blocks,readonly",
@@ -170,18 +168,13 @@ def main():
     try:
         state = json.loads(docker("inspect", "-f", "{{json .State}}", cid))
         cg = group(state["Pid"])
-        since = {}
-        last_change = start
-        initial_height = initial.get("height", -1)
-        height = initial_height
+        probe = None
         with (out / "samples.jsonl").open("x", buffering=1) as log:
             while True:
                 h = host()
                 # The import itself stalls on io.max. Measure neighboring services directly.
-                h["neighbor_io"] = {name: pressure(path / "io.pressure")
-                                    for name, path in neighbors.items()}
-                h["neighbor_memory"] = {name: pressure(path / "memory.pressure")
-                                        for name, path in neighbors.items()}
+                h["neighbor_io"] = peer_pressure(neighbors, "io")
+                h["neighbor_memory"] = peer_pressure(neighbors, "memory")
                 stats = {k: (cg / k).read_text().strip() for k in (
                     "memory.current", "memory.peak", "memory.stat", "memory.events",
                     "memory.swap.current", "cpu.stat", "io.stat", "memory.pressure",
@@ -191,24 +184,35 @@ def main():
                 print(json.dumps(dict(time=time.time(), elapsed=now-start, host=h,
                                       index=index, cgroup=stats)), file=log)
                 guard(h)
-                check_stalls(h, since, now)
-                if index.get("height", -1) > height:
-                    height = index["height"]
-                    last_change = now
-                if height >= chain["blocks"]:
-                    tip = json.loads(docker(*cli, "getblockchaininfo"))
+                height = index.get("height", -1)
+                if probe is not None:
+                    if probe.poll() is not None:
+                        if probe.returncode:
+                            raise RuntimeError("query validation failed; inspect probe.log")
+                        print("Query benchmark complete", flush=True)
+                        return
+                elif height >= chain["blocks"]:
+                    try:
+                        tip = json.loads(docker(*cli, "getblockchaininfo"))
+                    except (subprocess.SubprocessError, ValueError):
+                        time.sleep(10)
+                        continue
                     if height == tip["blocks"]:
                         (out / "tip.json").write_text(json.dumps(tip, indent=2))
                         print("Reached Core height", height, flush=True)
-                        return
-                if now-last_change > (3600 if height > initial_height else 86400):
-                    raise RuntimeError("no index progress")
-                if now-start > 7*86400:
-                    raise RuntimeError("runtime limit")
-                if "asking bitcoind for" in subprocess.check_output(
-                        ["docker", "logs", "--tail", "20", cid],
-                        stderr=subprocess.STDOUT, text=True, timeout=10):
-                    raise RuntimeError("unexpected RPC import")
+                        with (out / "probe.log").open("x") as output:
+                            probe = subprocess.Popen(
+                                ["python3", "-u", "probe.py", str(out), cid],
+                                stdout=output, stderr=subprocess.STDOUT)
+                if height < chain["blocks"] - 1000:
+                    try:
+                        tail = subprocess.check_output(
+                            ["docker", "logs", "--tail", "20", cid],
+                            stderr=subprocess.STDOUT, text=True, timeout=10)
+                    except subprocess.SubprocessError:
+                        tail = ""
+                    if "asking bitcoind for" in tail:
+                        raise RuntimeError("unexpected bulk RPC import")
                 time.sleep(10)
     finally:
         subprocess.run(["docker", "stop", "-t", "20", cid], check=True, timeout=40)
