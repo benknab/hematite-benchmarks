@@ -1,4 +1,5 @@
 """Supervise one limited mainnet import from the Linux benchmark host."""
+import argparse
 import hashlib
 import json
 import os
@@ -64,18 +65,54 @@ def group(pid):
 
 
 def guard(h):
-    if h["available"] < 12*GIB or h["memory_stall"] > 1:
-        raise RuntimeError("host memory pressure")
+    if h["available"] < 12*GIB:
+        raise RuntimeError("host memory reserve reached")
     if h["free"] < 500*GIB or h["root_free"] < 100*GIB:
         raise RuntimeError("disk reserve reached")
     if not SSD.is_mount() or not HDD.is_mount():
         raise RuntimeError("missing external disk")
 
 
+def check_stalls(h, since, now):
+    # A throttled import can itself raise global PSI. Track each peer separately.
+    checks = {"host": (h["memory_stall"], 10, 120)}
+    for kind, threshold, seconds in [("memory", 5, 120), ("io", 30, 180)]:
+        for name, value in h["neighbor_" + kind].items():
+            checks[kind + name] = (value, threshold, seconds)
+    for key, (value, threshold, seconds) in checks.items():
+        if value <= threshold:
+            since.pop(key, None)
+        elif now - since.setdefault(key, now) >= seconds:
+            raise RuntimeError(f"sustained pressure: {key} above {threshold}% for {seconds}s")
+
+
+def verify_resume(index, cli):
+    if not index:
+        raise RuntimeError("no checkpoint to resume")
+    height = tx = 0
+    for _, ident, first, count, size in index["segments"]:
+        path = DB / "mainnet" / f"{int(ident)}.seg"
+        with path.open("rb") as f:
+            magic, start, blocks, offset, n = struct.unpack("<8sIIII", f.read(24))
+            if (magic != b"HEMATIT2" or start != height or offset != tx
+                    or start != int(first) or blocks != int(count) or blocks == 0
+                    or path.stat().st_size != int(size)):
+                raise RuntimeError(f"invalid checkpoint segment {ident}")
+            height += blocks
+            tx += n
+            f.seek(64 + 144 * (blocks - 1) + 32)
+            digest = hashlib.sha256(hashlib.sha256(f.read(80)).digest()).digest()
+            if digest[::-1].hex() != docker(*cli, "getblockhash", str(height - 1)):
+                raise RuntimeError(f"Core disagrees at height {height - 1}")
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--resume", type=Path, help="previous run directory")
+    previous = parser.parse_args().resume
     os.umask(0o077)
     guard(host())
-    if host()["free"] < 1150*GIB or any(DB.iterdir()):
+    if not previous and (host()["free"] < 1150*GIB or any(DB.iterdir())):
         raise RuntimeError("need empty index and 1150 GiB free")
     for path, key in [(SSD, "SSD_UUID"), (HDD, "HDD_UUID")]:
         if cmd("findmnt", "-no", "UUID", str(path)) != os.environ[key]:
@@ -90,6 +127,14 @@ def main():
     chain = json.loads(docker(*cli, "getblockchaininfo"))
     if chain["chain"] != "main" or chain["pruned"] or chain["initialblockdownload"]:
         raise RuntimeError("need synced archival Core")
+    initial = {}
+    binary = hashlib.sha256(BIN.read_bytes()).hexdigest()
+    if previous:
+        old = json.loads((previous / "environment.json").read_text())
+        if old["commit"] != SOURCE or old["binary"] != binary:
+            raise RuntimeError("baseline changed")
+        initial = snapshot()
+        verify_resume(initial, cli)
     out = Path(time.strftime("run-%Y%m%dT%H%M%SZ", time.gmtime()))
     out.mkdir()
     args = [
@@ -112,7 +157,8 @@ def main():
         if cmd("findmnt", "-no", "SOURCE", str(mount)) not in (
                 f"/dev/{device}1", f"/dev/{device}p1"):
             raise RuntimeError("device caps no longer match mounts")
-    meta = dict(commit=SOURCE, binary=hashlib.sha256(BIN.read_bytes()).hexdigest(),
+    meta = dict(commit=SOURCE, binary=binary, previous=str(previous) if previous else None,
+                initial=initial, supervisor=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 chain=chain, mempool=json.loads(docker(*cli, "getmempoolinfo")),
                 core=core["Image"], kernel=cmd("uname", "-r"), cpu=cmd("lscpu"),
                 disks=cmd("lsblk", "-o", "NAME,MAJ:MIN,MODEL,FSTYPE,SIZE"),
@@ -124,19 +170,18 @@ def main():
     try:
         state = json.loads(docker("inspect", "-f", "{{json .State}}", cid))
         cg = group(state["Pid"])
-        busy = 0
+        since = {}
         last_change = start
-        height = -1
+        initial_height = initial.get("height", -1)
+        height = initial_height
         with (out / "samples.jsonl").open("x", buffering=1) as log:
             while True:
                 h = host()
-                guard(h)
                 # The import itself stalls on io.max. Measure neighboring services directly.
                 h["neighbor_io"] = {name: pressure(path / "io.pressure")
                                     for name, path in neighbors.items()}
-                busy = busy + 1 if max(h["neighbor_io"].values()) > 15 else 0
-                if busy >= 6:
-                    raise RuntimeError("sustained I/O pressure in another service")
+                h["neighbor_memory"] = {name: pressure(path / "memory.pressure")
+                                        for name, path in neighbors.items()}
                 stats = {k: (cg / k).read_text().strip() for k in (
                     "memory.current", "memory.peak", "memory.stat", "memory.events",
                     "memory.swap.current", "cpu.stat", "io.stat", "memory.pressure",
@@ -145,6 +190,8 @@ def main():
                 now = time.monotonic()
                 print(json.dumps(dict(time=time.time(), elapsed=now-start, host=h,
                                       index=index, cgroup=stats)), file=log)
+                guard(h)
+                check_stalls(h, since, now)
                 if index.get("height", -1) > height:
                     height = index["height"]
                     last_change = now
@@ -154,7 +201,7 @@ def main():
                         (out / "tip.json").write_text(json.dumps(tip, indent=2))
                         print("Reached Core height", height, flush=True)
                         return
-                if now-last_change > (3600 if height >= 0 else 86400):
+                if now-last_change > (3600 if height > initial_height else 86400):
                     raise RuntimeError("no index progress")
                 if now-start > 7*86400:
                     raise RuntimeError("runtime limit")
@@ -164,7 +211,7 @@ def main():
                     raise RuntimeError("unexpected RPC import")
                 time.sleep(10)
     finally:
-        docker("stop", "-t", "20", cid)
+        subprocess.run(["docker", "stop", "-t", "20", cid], check=True, timeout=40)
 
 
 if __name__ == "__main__":

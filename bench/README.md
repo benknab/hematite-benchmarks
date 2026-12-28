@@ -63,10 +63,20 @@ paths and network details. Each run ends at the first sampled match with
 Core height or a stop condition. Check the block hash independently before
 claiming correctness. Matching heights alone cannot establish that.
 
-The supervisor checks host memory and disk reserves every ten seconds.
-It stops after six consecutive samples above 15% full I/O stalls in any
-monitored neighboring service. Overall host I/O pressure includes Hematite
-waiting on its own limits. The pilot confirmed that distinction.
+To resume, archive the stopped container under a different name first.
+Append `--resume run-<previous timestamp>` to the Python command above.
+The supervisor checks the binary digest, segment sizes, contiguous block and
+transaction ranges and each segment's final header against Core. It records
+the starting checkpoint in a separate run. Allow up to 24 hours for discovery
+before the first height increase and one hour between advances thereafter.
+Report repeated discovery separately from uninterrupted indexing.
+
+The supervisor records samples every ten seconds. It stops immediately below
+12 GiB available memory, 500 GiB free SSD or 100 GiB free root space.
+Full memory stalls must exceed 10% on the host or 5% in an individual
+monitored service for two minutes. Full I/O stalls must exceed 30% in one
+monitored service for three minutes. Each timer resets when its own reading
+recovers. Host I/O pressure includes Hematite waiting on its own limits.
 
 ## After indexing
 
