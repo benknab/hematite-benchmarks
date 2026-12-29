@@ -100,9 +100,19 @@ def verify_resume(index, cli):
 
 
 def main():
+    global SOURCE, BIN, DB, NAME
     parser = argparse.ArgumentParser()
-    parser.add_argument("--resume", type=Path, help="previous run directory")
-    previous = parser.parse_args().resume
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--resume", type=Path, help="previous run directory")
+    mode.add_argument("--live", type=Path, help="serve from the verified 19eb5c7 checkpoint")
+    args = parser.parse_args()
+    previous = args.resume or args.live
+    checkpoint = DB / "mainnet"
+    if args.live:
+        SOURCE = "820308248b780511a5a254bf5fd33f5fde167a71"
+        BIN = Path("tip26/hematite").resolve()
+        DB = SSD / f"hematite-{SOURCE[:7]}-live"
+        NAME = os.environ["LIVE_CONTAINER"]
     os.umask(0o077)
     check_mounts()
     if not previous and any(DB.iterdir()):
@@ -124,12 +134,19 @@ def main():
     binary = hashlib.sha256(BIN.read_bytes()).hexdigest()
     if previous:
         old = json.loads((previous / "environment.json").read_text())
-        if old["commit"] != SOURCE or old["binary"] != binary:
+        if args.live:
+            if (old["commit"][:7] != "19eb5c7" or
+                    json.loads((previous / "queries-complete.json").read_text())["verified"] != 1024):
+                raise RuntimeError("unverified live checkpoint")
+            if (DB / "mainnet/manifest").read_bytes() != (checkpoint / "manifest").read_bytes():
+                raise RuntimeError("live manifest differs from benchmark")
+        elif old["commit"] != SOURCE or old["binary"] != binary:
             raise RuntimeError("baseline changed")
         initial = snapshot()
         verify_resume(initial, cli)
-    out = Path(time.strftime("run-%Y%m%dT%H%M%SZ", time.gmtime()))
+    out = Path(time.strftime(("live" if args.live else "run") + "-%Y%m%dT%H%M%SZ", time.gmtime()))
     out.mkdir()
+    live = bool(args.live)
     args = [
         "run", "-d", "--name", NAME, "--network", os.environ["CORE_NETWORK"],
         "--user", os.environ["INDEX_USER"], "--read-only", "--cap-drop=ALL",
@@ -140,6 +157,7 @@ def main():
         "--mount", f"type=bind,src={os.environ['CORE_BLOCKS']},dst=/blocks,readonly",
         "--mount", f"type=bind,src={cookie},dst=/node/.cookie,readonly",
         "--mount", f"type=bind,src={DB},dst=/db",
+        *(["--mount", f"type=bind,src={checkpoint},dst={checkpoint},readonly"] if live else []),
         IMAGE, "/hematite", "--spenttxouts", "--network", "mainnet", "--db-dir", "/db",
         "--daemon-dir", "/node", "--blocks-dir", "/blocks",
         "--daemon-rpc-addr", f"{ip}:8332"]
@@ -180,6 +198,9 @@ def main():
                                       index=index, cgroup=stats)), file=log)
                 check_mounts()
                 height = index.get("height", -1)
+                if live:
+                    time.sleep(10)
+                    continue
                 if probe is not None:
                     if probe.poll() is not None:
                         if probe.returncode:
