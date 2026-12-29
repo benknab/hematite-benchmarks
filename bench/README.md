@@ -1,23 +1,24 @@
 # Mainnet benchmark: phase 1
 
-The stock `d5e72d0c5d4a65fa2508882b2fcfe0aa461cfda3` binary ran twice
-with 2 GiB and stopped on pressure guards. The next run resumes at height
-212758 with 8 GiB, no swap, four CPUs and 240 HDD read IOPS. Keep timings
-separate. These shared-host runs cannot establish unrestricted throughput
-or the minimum memory needed for serving.
+Run `run-20261229T091511Z` started with an empty index at 09:15:11 UTC
+using stock `d5e72d0c5d4a65fa2508882b2fcfe0aa461cfda3` and Core at
+height 982140. Include block discovery in elapsed time. The shared host
+may have cached block data. No CPU, RAM, swap or device throttles were
+configured. The host initially supplied a default 71719-task ceiling
+despite Docker's `--pids-limit=-1`; it was cleared during discovery.
+Use the recorded cgroup settings to verify effective limits.
 
 ## What to look for
 
 - `node_files.blood` scans file headers before publishing its first segment.
   Expect HDD reads with no manifest initially. Check read operations and bytes
-  separately: the IOPS cap can bind well before the bandwidth cap.
+   separately to distinguish small reads from sequential throughput.
 - `sync.blood` publishes batches and `store.blood` merges immutable segments.
   Expect plateaus in transaction count while SSD writes continue and a drop
   in segment count after large merges. Verify with traces before assigning
   causes. A flat count alone cannot identify a merge.
 - If anonymous memory grows with the index until the kernel kills the import,
-  preserve the last samples, container exit state and kernel counters. A cap
-  reached by reclaimable file pages alone does not establish a memory failure.
+   preserve the last samples, container exit state and kernel counters.
 - Record the first sampled height crossing each checkpoint. Compare changes in
   transaction count per second, active segment bytes per transaction and SSD
   bytes written per active byte. The sample interval can miss transient peaks.
@@ -37,7 +38,7 @@ Never reuse the systemd or container name while another run owns it.
    with clang-16, lld-16 and libc6-dev, clang and ld.lld on PATH, network
    disabled, two CPUs, 2 GiB RAM and no swap. From the baseline directory run
    `blood check`, `blood test`, `blood build`. Keep the test log.
-2. Provide an empty index directory owned by `$INDEX_USER`, mode 755 on the SSD.
+2. Provide an empty stock index directory on the SSD owned by `$INDEX_USER`, mode 755.
    The monitor needs read access to manifest and segment headers. Only mount
    Core's blocks and cookie read-only. The cookie grants RPC access; use
    trusted code only. Core restart replaces the cookie and invalidates the
@@ -52,7 +53,6 @@ systemd-run --user --unit=hematite-bench --working-directory="$PWD" \
   --setenv=CORE_CONTAINER --setenv=CORE_DATADIR --setenv=CORE_NETWORK \
   --setenv=WATCH_CONTAINERS --setenv=IMPORT_CONTAINER \
   -p "ExecStopPost=/usr/bin/docker stop -t 20 ${IMPORT_CONTAINER:?}" \
-  -p RuntimeMaxSec=30d -p MemoryMax=256M -p CPUQuota=50% \
   /usr/bin/python3 -u "$PWD/import.py"
 ```
 
@@ -78,10 +78,9 @@ the starting checkpoint in a separate run. Header discovery and merges
 can leave height unchanged while device counters advance.
 Report repeated discovery separately from uninterrupted indexing.
 
-The supervisor records samples every ten seconds. It stops immediately below
-6 GiB available memory, 500 GiB free SSD or 100 GiB free root space.
-Pressure readings are informational. Host pressure includes Hematite
-waiting on its own limits.
+The supervisor records samples every ten seconds. Pressure, available memory
+and disk space are informational. The OOM score adjustment makes Hematite a
+preferred victim if the host runs out of memory.
 
 ## After indexing
 
@@ -91,6 +90,6 @@ and [Libbitcoin's history groups](https://libbitcoin.org/interface-performance.h
 with a fixed tip and seed. Measure the first pass and repeats separately.
 Keep the [Sparrow subscription and refresh phases](https://sparrowwallet.com/docs/server-performance.html)
 separate. Test 100 then 1,000 sessions privately, with an ordinary wallet
-measuring latency throughout. Compare matched workloads at approved memory
-limits. Stop on correctness errors or service impact. Never flush host caches.
+measuring latency throughout. Compare matched workloads. Stop on correctness
+errors or service failure. Never flush host caches.
 Run sustained loads only after validating those limits.

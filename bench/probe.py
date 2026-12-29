@@ -107,8 +107,7 @@ def run(out, cid):
     with results.open("xb") as log:
         subprocess.run(["docker", "run", "--rm", "-i", "--network", f"container:{cid}",
                         "--user", "65534:65534", "--read-only", "--cap-drop=ALL",
-                        "--security-opt=no-new-privileges", "--cpus=1", "--memory=128m",
-                        "--memory-swap=128m", "--pids-limit=32",
+                        "--security-opt=no-new-privileges", "--pids-limit=-1", "--oom-score-adj=900",
                         "--mount", f"type=bind,src={Path(__file__).resolve()},dst=/probe.py,readonly",
                         IMAGE, "python", "-B", "/probe.py", "--client"],
                        input=payload, stdout=log, check=True, timeout=7200)

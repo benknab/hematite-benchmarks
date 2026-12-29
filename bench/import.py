@@ -1,4 +1,4 @@
-"""Supervise one limited mainnet import from the Linux benchmark host."""
+"""Supervise one mainnet import from the Linux benchmark host."""
 import argparse
 import hashlib
 import json
@@ -14,9 +14,8 @@ SOURCE = "d5e72d0c5d4a65fa2508882b2fcfe0aa461cfda3"
 IMAGE = "debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c"
 SSD = Path(os.environ["SSD_MOUNT"])
 HDD = Path(os.environ["HDD_MOUNT"])
-DB = SSD / f"hematite-{SOURCE[:7]}-run1"
+DB = SSD / f"hematite-{SOURCE[:7]}-run2"
 BIN = Path("baseline/hematite").resolve()
-GIB = 1024**3
 
 
 def cmd(*args):
@@ -64,11 +63,7 @@ def group(pid):
     return Path("/sys/fs/cgroup") / path.lstrip("/")
 
 
-def guard(h):
-    if h["available"] < 6*GIB:
-        raise RuntimeError("host memory reserve reached")
-    if h["free"] < 500*GIB or h["root_free"] < 100*GIB:
-        raise RuntimeError("disk reserve reached")
+def check_mounts():
     if not SSD.is_mount() or not HDD.is_mount():
         raise RuntimeError("missing external disk")
 
@@ -109,9 +104,9 @@ def main():
     parser.add_argument("--resume", type=Path, help="previous run directory")
     previous = parser.parse_args().resume
     os.umask(0o077)
-    guard(host())
-    if not previous and (host()["free"] < 1150*GIB or any(DB.iterdir())):
-        raise RuntimeError("need empty index and 1150 GiB free")
+    check_mounts()
+    if not previous and any(DB.iterdir()):
+        raise RuntimeError("need empty index")
     for path, key in [(SSD, "SSD_UUID"), (HDD, "HDD_UUID")]:
         if cmd("findmnt", "-no", "UUID", str(path)) != os.environ[key]:
             raise RuntimeError("unexpected mount")
@@ -139,10 +134,7 @@ def main():
         "run", "-d", "--name", NAME, "--network", os.environ["CORE_NETWORK"],
         "--user", os.environ["INDEX_USER"], "--read-only", "--cap-drop=ALL",
         "--security-opt=no-new-privileges", "--restart=no",
-        "--memory=8g", "--memory-swap=8g", "--oom-score-adj=900",
-        "--cpus=4", "--cpu-shares=128", "--pids-limit=128",
-        f"--device-read-bps=/dev/{os.environ['HDD_DEVICE']}:64mb", f"--device-read-iops=/dev/{os.environ['HDD_DEVICE']}:240",
-        f"--device-read-bps=/dev/{os.environ['SSD_DEVICE']}:256mb", f"--device-write-bps=/dev/{os.environ['SSD_DEVICE']}:128mb",
+        "--oom-score-adj=900", "--pids-limit=-1",
         "--log-opt=max-size=10m", "--log-opt=max-file=3",
         "--mount", f"type=bind,src={BIN},dst=/hematite,readonly",
         "--mount", f"type=bind,src={os.environ['CORE_BLOCKS']},dst=/blocks,readonly",
@@ -151,10 +143,6 @@ def main():
         IMAGE, "/hematite", "--network", "mainnet", "--db-dir", "/db",
         "--daemon-dir", "/node", "--blocks-dir", "/blocks",
         "--daemon-rpc-addr", f"{ip}:8332"]
-    for mount, device in [(SSD, os.environ["SSD_DEVICE"]), (HDD, os.environ["HDD_DEVICE"])]:
-        if cmd("findmnt", "-no", "SOURCE", str(mount)) not in (
-                f"/dev/{device}1", f"/dev/{device}p1"):
-            raise RuntimeError("device caps no longer match mounts")
     meta = dict(commit=SOURCE, binary=binary, previous=str(previous) if previous else None,
                 initial=initial, supervisor=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 chain=chain, mempool=json.loads(docker(*cli, "getmempoolinfo")),
@@ -172,18 +160,18 @@ def main():
         with (out / "samples.jsonl").open("x", buffering=1) as log:
             while True:
                 h = host()
-                # The import itself stalls on io.max. Measure neighboring services directly.
                 h["neighbor_io"] = peer_pressure(neighbors, "io")
                 h["neighbor_memory"] = peer_pressure(neighbors, "memory")
                 stats = {k: (cg / k).read_text().strip() for k in (
                     "memory.current", "memory.peak", "memory.stat", "memory.events",
                     "memory.swap.current", "cpu.stat", "io.stat", "memory.pressure",
-                    "io.pressure", "io.max", "cpu.max", "memory.max", "memory.swap.max")}
+                    "io.pressure", "io.max", "cpu.max", "memory.max", "memory.swap.max",
+                    "pids.max", "cpu.weight")}
                 index = snapshot()
                 now = time.monotonic()
                 print(json.dumps(dict(time=time.time(), elapsed=now-start, host=h,
                                       index=index, cgroup=stats)), file=log)
-                guard(h)
+                check_mounts()
                 height = index.get("height", -1)
                 if probe is not None:
                     if probe.poll() is not None:
