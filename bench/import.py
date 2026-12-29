@@ -10,12 +10,12 @@ import subprocess
 import time
 
 NAME = os.environ["IMPORT_CONTAINER"]
-SOURCE = "4f12b39c13494345f175950ace076f45b33fa327"
+SOURCE = "19eb5c76ea57f66193f01e0928da10f1280f700c"
 IMAGE = "debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c"
 SSD = Path(os.environ["SSD_MOUNT"])
 HDD = Path(os.environ["HDD_MOUNT"])
 DB = SSD / f"hematite-{SOURCE[:7]}-undo"
-BIN = Path("candidate26/hematite").resolve()
+BIN = Path("sync26/hematite").resolve()
 
 
 def cmd(*args):

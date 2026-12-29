@@ -1,6 +1,6 @@
 # Mainnet benchmark: Core spent outputs
 
-The candidate uses `4f12b39c13494345f175950ace076f45b33fa327` on top of
+The candidate uses `19eb5c76ea57f66193f01e0928da10f1280f700c` on top of
 upstream `efa1567`. `--spenttxouts` requires a trusted local Bitcoin Core
 with REST enabled and undo data available. Keep REST private. The endpoint
 is unauthenticated, and block headers do not authenticate the undo values.
@@ -44,19 +44,25 @@ This operator script assumes the specific Linux cgroup v2 host layout in
 mount UUIDs and the empty destination first. Use a fresh directory per run.
 Never reuse the systemd or container name while another run owns it.
 
-1. Extract `git archive 4f12b39` into `candidate26/`. Verify the Blood 0.0.26
+1. Extract `git archive 19eb5c7` into `sync26/`. Verify the Blood 0.0.26
    Linux x86_64 archive against SHA-256
    `48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6`.
    Extract into `tool26/`. Build in a separate Debian bookworm-slim container
    with clang-16, lld-16 and libc6-dev, clang and ld.lld on PATH, network
    disabled. From the candidate directory run
    `blood check`, `blood test`, `blood build`. Keep the test log.
-2. Provide an empty `$SSD_MOUNT/hematite-4f12b39-undo` owned by `$INDEX_USER`, mode 755.
+   Run `bench/smoke.py` with Python 3.13 in a disposable container as Core's
+   user, with writable temporary storage, the built binary at `/hematite`
+   and Core's block directory at `/blocks` (both read-only). Pass Core's
+   private REST `IP:port` as the sole argument. The test simulates a shorter
+   RPC chain and forwards the binary's actual REST requests to Core. Exclude
+   `run-20261229T145949Z`: build `4f12b39` ignored the flag during import.
+2. Provide an empty `$SSD_MOUNT/hematite-19eb5c7-undo` owned by `$INDEX_USER`, mode 755.
    The monitor needs read access to manifest and segment headers. Only mount
    Core's blocks and cookie read-only. The cookie grants RPC access; use
    trusted code only. Core restart replaces the cookie and invalidates the
    bind mount. No benchmark listener is published.
-3. Copy the Python scripts beside `candidate26/`. Set `SSD_UUID` and
+3. Copy the Python scripts beside `sync26/`. Set `SSD_UUID` and
    `HDD_UUID` to the independently verified mount identifiers. Start with:
 
 ```sh
