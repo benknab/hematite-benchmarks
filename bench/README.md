@@ -1,12 +1,17 @@
 # Mainnet benchmark: Core spent outputs
 
-The candidate uses `19eb5c76ea57f66193f01e0928da10f1280f700c` on top of
+The original measured candidate uses `19eb5c76ea57f66193f01e0928da10f1280f700c` on top of
 upstream `efa1567`. `--spenttxouts` requires a trusted local Bitcoin Core
 with REST enabled and undo data available. Keep REST private. The endpoint
 is unauthenticated, and block headers do not authenticate the undo values.
 The first batch resolves all inputs locally. Later direct batches fetch
 `/rest/spenttxouts/<blockhash>.bin` for each nontrivial block. Normal RPC
-import at the tip still uses the original builder. Compare the time to the
+import at the tip still uses the original builder in that revision. Subsequent
+builds also fetch undo for RPC batches. To test those builds, run
+`bench/tip_smoke.py` as described in its docstring against a completed,
+read-only index. It replays the copied tail in temporary storage and checks
+raw blocks and transaction ranges. Report this separately from a fresh sync.
+Compare the time to the
 same heights and the time between heights 300,000 and 364,000. Include
 merges. Record CPU and I/O by Core separately where possible: Core now
 reads the undo files outside Hematite's cgroup.

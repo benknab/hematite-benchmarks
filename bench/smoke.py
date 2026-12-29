@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory() as work, http.server.ThreadingHTTPServer(
                 assert Prefix.fetched
                 print(f"Verified {len(Prefix.fetched)} Core REST requests and second append")
                 break
-            if not line.startswith(("direct import:", "batch from=0 ", "indexed 120124 ")):
+            if not line.startswith(("sync:", "batch from=0 ", "indexed 120124 ")):
                 raise RuntimeError("unexpected startup or missing undo batch")
         else:
             raise RuntimeError("importer exited before undo batch")
