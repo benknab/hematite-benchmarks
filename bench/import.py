@@ -10,12 +10,12 @@ import subprocess
 import time
 
 NAME = os.environ["IMPORT_CONTAINER"]
-SOURCE = "d5e72d0c5d4a65fa2508882b2fcfe0aa461cfda3"
+SOURCE = "4f12b39c13494345f175950ace076f45b33fa327"
 IMAGE = "debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c"
 SSD = Path(os.environ["SSD_MOUNT"])
 HDD = Path(os.environ["HDD_MOUNT"])
-DB = SSD / f"hematite-{SOURCE[:7]}-run2"
-BIN = Path("baseline/hematite").resolve()
+DB = SSD / f"hematite-{SOURCE[:7]}-undo"
+BIN = Path("candidate26/hematite").resolve()
 
 
 def cmd(*args):
@@ -140,7 +140,7 @@ def main():
         "--mount", f"type=bind,src={os.environ['CORE_BLOCKS']},dst=/blocks,readonly",
         "--mount", f"type=bind,src={cookie},dst=/node/.cookie,readonly",
         "--mount", f"type=bind,src={DB},dst=/db",
-        IMAGE, "/hematite", "--network", "mainnet", "--db-dir", "/db",
+        IMAGE, "/hematite", "--spenttxouts", "--network", "mainnet", "--db-dir", "/db",
         "--daemon-dir", "/node", "--blocks-dir", "/blocks",
         "--daemon-rpc-addr", f"{ip}:8332"]
     meta = dict(commit=SOURCE, binary=binary, previous=str(previous) if previous else None,
@@ -162,6 +162,13 @@ def main():
                 h = host()
                 h["neighbor_io"] = peer_pressure(neighbors, "io")
                 h["neighbor_memory"] = peer_pressure(neighbors, "memory")
+                # The REST path moves undo reads into Core. These shared counters
+                # also include ordinary node activity, including other clients.
+                for key in ("cpu.stat", "io.stat"):
+                    try:
+                        h["core_" + key] = (neighbors["0"] / key).read_text().strip()
+                    except OSError:
+                        pass
                 stats = {k: (cg / k).read_text().strip() for k in (
                     "memory.current", "memory.peak", "memory.stat", "memory.events",
                     "memory.swap.current", "cpu.stat", "io.stat", "memory.pressure",

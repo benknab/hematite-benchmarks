@@ -1,4 +1,17 @@
-# Mainnet benchmark: phase 1
+# Mainnet benchmark: Core spent outputs
+
+The candidate uses `4f12b39c13494345f175950ace076f45b33fa327` on top of
+upstream `efa1567`. `--spenttxouts` requires a trusted local Bitcoin Core
+with REST enabled and undo data available. Keep REST private. The endpoint
+is unauthenticated, and block headers do not authenticate the undo values.
+The first batch resolves all inputs locally. Later direct batches fetch
+`/rest/spenttxouts/<blockhash>.bin` for each nontrivial block. Normal RPC
+import at the tip still uses the original builder. Compare the time to the
+same heights and the time between heights 300,000 and 364,000. Include
+merges. Record CPU and I/O by Core separately where possible: Core now
+reads the undo files outside Hematite's cgroup.
+
+## Stock reference
 
 Run `run-20261229T091511Z` started with an empty index at 09:15:11 UTC
 using stock `d5e72d0c5d4a65fa2508882b2fcfe0aa461cfda3` and Core at
@@ -31,19 +44,19 @@ This operator script assumes the specific Linux cgroup v2 host layout in
 mount UUIDs and the empty destination first. Use a fresh directory per run.
 Never reuse the systemd or container name while another run owns it.
 
-1. Extract `git archive d5e72d0` into `baseline/`. Verify the Blood 0.0.23
+1. Extract `git archive 4f12b39` into `candidate26/`. Verify the Blood 0.0.26
    Linux x86_64 archive against SHA-256
-   `22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a`.
-   Extract into `tool/`. Build in a separate Debian bookworm-slim container
+   `48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6`.
+   Extract into `tool26/`. Build in a separate Debian bookworm-slim container
    with clang-16, lld-16 and libc6-dev, clang and ld.lld on PATH, network
-   disabled, two CPUs, 2 GiB RAM and no swap. From the baseline directory run
+   disabled. From the candidate directory run
    `blood check`, `blood test`, `blood build`. Keep the test log.
-2. Provide an empty stock index directory on the SSD owned by `$INDEX_USER`, mode 755.
+2. Provide an empty `$SSD_MOUNT/hematite-4f12b39-undo` owned by `$INDEX_USER`, mode 755.
    The monitor needs read access to manifest and segment headers. Only mount
    Core's blocks and cookie read-only. The cookie grants RPC access; use
    trusted code only. Core restart replaces the cookie and invalidates the
    bind mount. No benchmark listener is published.
-3. Copy all three Python scripts beside `baseline/`. Set `SSD_UUID` and
+3. Copy the Python scripts beside `candidate26/`. Set `SSD_UUID` and
    `HDD_UUID` to the independently verified mount identifiers. Start with:
 
 ```sh
@@ -81,6 +94,19 @@ Report repeated discovery separately from uninterrupted indexing.
 The supervisor records samples every ten seconds. Pressure, available memory
 and disk space are informational. The OOM score adjustment makes Hematite a
 preferred victim if the host runs out of memory.
+
+## Read-only replay
+
+In a disposable copy of the candidate source, replace the final `pub fn main()`
+in `src/main.blood` with the entry point in `bench/replay.blood.in` (copy
+that file to `src/replay.blood` and remove the old main function). Build and
+run with Core's private `IP:port` as the sole argument, mounting the paused
+stock `mainnet` directory at `/stock` and Core block directory at `/blocks`,
+both read-only. The last direct segment is rebuilt against the preceding
+index and compared byte for byte with stock and the legacy builder. Use
+a separate read-only manifest overlay ending at an earlier segment to
+repeat. Cache state affects both timings; these exclude discovery, writes,
+merging and serving.
 
 ## After indexing
 
