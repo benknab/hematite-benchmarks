@@ -1,0 +1,60 @@
+// Replace the program's main in a disposable build for read-only segment replay.
+namespace hematite
+
+fn replay_last(addr: std.sys.SocketAddr) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio, std.tasks.Tasks } fails { std.sys.IoError, std.Malformed, Corrupt, Gone, RpcError, Truncated, MissingOutput } {
+    let (_, cat) = parse_manifest(std.sys.Fs.read_text("/stock/manifest")?)?
+    let count = cat.segments.len()
+    if count < 2 { fail Corrupt { what: "need an earlier segment and a final segment" } }
+    let node = NodeDir { path: .Some("/blocks"), open: 8 }
+    let stock = Index.new("/stock", node)
+    defer stock.close()
+    if !stock.follow(cat) { fail Corrupt { what: "stock index" } }
+    let last = cat.segments[count - 1]
+    let prior = Catalog { version: 1, segments: [], files: cat.files.clone(), orphans: [] }
+    for i in 0..count - 1 { prior.segments.push(cat.segments[i]) }
+    let ix = Index.new("/stock", node)
+    defer ix.close()
+    if !ix.follow(prior) { fail Corrupt { what: "prior index" } }
+    let read_start = std.sys.Clock.now()
+    let batch = Batch.new(last.from)
+    for i in 0..last.blocks.to_u64() {
+        let height = last.from + i.to_u32()
+        let b = stock.block(height)
+        if b.file & NODE_BIT == 0 { fail Corrupt { what: "need a direct-import segment" } }
+        batch.push(stock.raw_block(height)?)
+        batch.blocks[i].spot = .Some(Place { file: b.file, at: b.at })
+    }
+    let r = Rpc.new(addr, .Given { text: "" })
+    defer r.disconnect()
+    let start = std.sys.Clock.now()
+    batch.fetch_undo(mut r)?
+    let fetched = std.sys.Clock.now()
+    let table = build_segment(ix, batch, .None)?
+    let done = std.sys.Clock.now()
+    if !std.bytes.eq(table.view_of(), stock.segments[count - 1].table.view_of()) {
+        fail Corrupt { what: "replayed segment differs from stock" }
+    }
+    std.sys.Stdio.eprintln("identical: from=${last.from} blocks=${last.blocks} txs=${stock.tx_count() - ix.tx_count()} bytes=${table.len()} read_ns=${start - read_start} undo_ns=${fetched - start} build_ns=${done - fetched}")
+    batch.undo.clear()
+    let before = std.sys.Clock.now()
+    let original = build_segment(ix, batch, .None)?
+    let after = std.sys.Clock.now()
+    if !std.bytes.eq(original.view_of(), table.view_of()) {
+        fail Corrupt { what: "legacy builder disagrees" }
+    }
+    std.sys.Stdio.eprintln("identical: legacy_build_ns=${after - before}")
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        try {
+            replay_last(std.sys.SocketAddr.parse(std.os.args()[0])?)?
+            0
+        } catch {
+            Corrupt { what } => { std.sys.Stdio.eprintln(what); 1 },
+            RpcError.Down { message } => { std.sys.Stdio.eprintln(message); 1 },
+            Truncated { at } => { std.sys.Stdio.eprintln("truncated at $at"); 1 },
+            _ => { std.sys.Stdio.eprintln("replay failed"); 1 },
+        }
+    }
+}
