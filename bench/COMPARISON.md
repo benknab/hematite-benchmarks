@@ -44,14 +44,27 @@ First-pass elapsed time for 2,480 calls was 913.63 s for electrs and
 9.16 s for Hematite. Median repeat elapsed was 888.44 s and 0.235 s
 respectively. The first server can warm shared storage for the second.
 
-Investigate the electrs latency before attributing the difference to
-indexing. A separate `server.ping` check on an established socket sent
+A separate `server.ping` check on an established socket sent
 1, 1, 1, 10 and 20 calls per round trip with TCP_NODELAY off, then on.
 Even single pings took 335–461 ms on electrs, while 20-call batches took
-340–347 ms total. For attribution, compare internal server request timing
-with the client timestamps and inspect electrs event-loop and Core RPC
-timings at the same time. If telemetry is unavailable, reproduce on a
-private instance with tracing before drawing conclusions.
+340–347 ms total.
+
+At 14:07 UTC, `electrs_delay.py` sampled the deployment's Prometheus
+counters around each ping on one connection. See `comparison-1204/delay.jsonl`.
+Median response time after a 0/150/800 ms client pause was 342.73/193.86/0.142 ms.
+Sync completions during those requests were 20/20, 10/10 and 0/10.
+The 20 immediate requests took 7.14 s; completed sync cycles accounted
+for 7.17 s including work begun before the requests. Ping handlers
+totaled 13.47 microseconds. Counters are process-wide.
+
+The [v0.12.1 loop](https://github.com/romanz/electrs/blob/d0aa1c30b6f5285f01d89ff6c85e8a6046b226ee/src/server.rs#L89-L124)
+syncs when the queue drains before accepting more work. This explains
+why strictly sequential calls wait. The tracker checks the chain and,
+when caught up, refreshes the mempool including a full txid list.
+Core had about 170,000 pending transactions. To apportion sync time,
+time `index.sync`, `MempoolSyncUpdate::poll` and `apply_sync_update`
+on an isolated instrumented build, or trace Core RPC durations if available.
+Compare batched and pipelined requests before making throughput claims.
 
 The ongoing Hematite soak's pooled p99 rose from 2.98 ms in the preceding
 hour to 19.56 ms during comparison (70,800 calls in each window, excluding
