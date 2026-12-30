@@ -1,0 +1,60 @@
+warmup optimized 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=4524893476 undo_ns=664144930 build_ns=2315884471
+warmup optimized 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=2556252022 undo_ns=334710477 build_ns=433164114
+warmup optimized 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=2252697486 undo_ns=313952523 build_ns=347831304
+warmup stock 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=4657706934 undo_ns=30 build_ns=369806150264
+warmup stock 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=31464443398 undo_ns=100 build_ns=269663030319
+warmup stock 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=1856561620 undo_ns=40 build_ns=152177645995
+1 stock 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=2889094167 undo_ns=30 build_ns=183219515312
+1 stock 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=1629193327 undo_ns=120 build_ns=177508403407
+1 stock 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=1606897691 undo_ns=30 build_ns=124015787639
+1 optimized 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=2789055340 undo_ns=479930273 build_ns=325855751
+1 optimized 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=1561501620 undo_ns=208997963 build_ns=134994039
+1 optimized 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=1500941216 undo_ns=215455773 build_ns=142783114
+2 optimized 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=1811874753 undo_ns=217271391 build_ns=313949003
+2 optimized 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=1217471307 undo_ns=174248698 build_ns=130801610
+2 optimized 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=980175187 undo_ns=129746893 build_ns=142877890
+2 stock 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=2491776890 undo_ns=171 build_ns=28851634347
+2 stock 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=911076181 undo_ns=60 build_ns=37841220110
+2 stock 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=749334279 undo_ns=40 build_ns=127207369949
+3 stock 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=1222139255 undo_ns=90 build_ns=149360734316
+3 stock 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=1555425879 undo_ns=30 build_ns=121960922084
+3 stock 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=1474985900 undo_ns=30 build_ns=111166626376
+3 optimized 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=2437532520 undo_ns=246821627 build_ns=332871389
+3 optimized 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=1443723501 undo_ns=178056831 build_ns=140269849
+3 optimized 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=411814849 undo_ns=139157154 build_ns=143575936
+4 optimized 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=2034512526 undo_ns=264811623 build_ns=308283939
+4 optimized 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=749875291 undo_ns=195450160 build_ns=141732704
+4 optimized 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=90465196 undo_ns=158322240 build_ns=159515763
+4 stock 618
+identical: from=367604 blocks=351 txs=340912 bytes=158634840 read_ns=283966167 undo_ns=30 build_ns=176077632614
+4 stock 617
+identical: from=367955 blocks=293 txs=210029 bytes=70798960 read_ns=1628712335 undo_ns=120 build_ns=180231055926
+4 stock 619
+identical: from=368248 blocks=191 txs=177017 bytes=72873248 read_ns=1640246567 undo_ns=100 build_ns=125785673833

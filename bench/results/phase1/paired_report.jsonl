@@ -1,0 +1,12 @@
+{"tree": "stock", "trial": "warmup", "seconds": 829.6255387, "blocks": 835, "txs": 727958, "read_ns": 37978711952, "undo_ns": 170, "build_ns": 791646826578}
+{"tree": "stock", "trial": "1", "seconds": 490.868891723, "blocks": 835, "txs": 727958, "read_ns": 6125185185, "undo_ns": 180, "build_ns": 484743706358}
+{"tree": "stock", "trial": "2", "seconds": 198.052412027, "blocks": 835, "txs": 727958, "read_ns": 4152187350, "undo_ns": 271, "build_ns": 193900224406}
+{"tree": "stock", "trial": "3", "seconds": 386.74083396, "blocks": 835, "txs": 727958, "read_ns": 4252551034, "undo_ns": 150, "build_ns": 382488282776}
+{"tree": "stock", "trial": "4", "seconds": 485.647287692, "blocks": 835, "txs": 727958, "read_ns": 3552925069, "undo_ns": 250, "build_ns": 482094362373}
+{"tree": "stock", "median": 436.194060826}
+{"tree": "optimized", "trial": "warmup", "seconds": 13.743530803, "blocks": 835, "txs": 727958, "read_ns": 9333842984, "undo_ns": 1312807930, "build_ns": 3096879889}
+{"tree": "optimized", "trial": "1", "seconds": 7.359515089, "blocks": 835, "txs": 727958, "read_ns": 5851498176, "undo_ns": 904384009, "build_ns": 603632904}
+{"tree": "optimized", "trial": "2", "seconds": 5.118416732, "blocks": 835, "txs": 727958, "read_ns": 4009521247, "undo_ns": 521266982, "build_ns": 587628503}
+{"tree": "optimized", "trial": "3", "seconds": 5.473823656, "blocks": 835, "txs": 727958, "read_ns": 4293070870, "undo_ns": 564035612, "build_ns": 616717174}
+{"tree": "optimized", "trial": "4", "seconds": 4.102969442, "blocks": 835, "txs": 727958, "read_ns": 2874853013, "undo_ns": 618584023, "build_ns": 609532406}
+{"tree": "optimized", "median": 5.296120194}

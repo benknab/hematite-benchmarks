@@ -1,0 +1,102 @@
+{"stage": "hematite-sequential-1.jsonl", "samples": 10, "peak_rss_kb": 23403452, "peak_anon_kb": 186824, "peak_fds": 1130, "cpu_seconds": 1.805243}
+{"method": "block.header", "trial": 0, "group": null, "outcome": "ok", "serial_service_rate": 23606.981528717304, "count": 500, "p50": 0.028538, "p95": 0.086761, "p99": 0.272355, "maximum": 2.103575}
+{"method": "transaction.get_merkle", "trial": 0, "group": null, "outcome": "ok", "serial_service_rate": 3128.5753163178924, "count": 500, "p50": 0.2455615, "p95": 0.785709, "p99": 1.788881, "maximum": 2.600918}
+{"method": "headers.subscribe", "trial": 0, "group": null, "outcome": "ok", "serial_service_rate": 30368.691094229493, "count": 500, "p50": 0.027131, "p95": 0.066313, "p99": 0.131273, "maximum": 0.227432}
+{"method": "estimatefee", "trial": 0, "group": null, "outcome": "ok", "serial_service_rate": 33712.163658800004, "count": 500, "p50": 0.024766, "p95": 0.0596, "p99": 0.104043, "maximum": 0.214859}
+{"method": "transaction.get", "trial": 0, "group": null, "outcome": "ok", "serial_service_rate": 190.54959805741225, "count": 1000, "p50": 0.0682465, "p95": 37.553524, "p99": 58.994388, "maximum": 96.096204}
+{"method": "scripthash.get_balance", "trial": 0, "group": "empty", "outcome": "ok", "serial_service_rate": 12280.018511391105, "count": 500, "p50": 0.07856099999999999, "p95": 0.107079, "p99": 0.138637, "maximum": 0.4097}
+{"method": "scripthash.get_history", "trial": 0, "group": "empty", "outcome": "ok", "serial_service_rate": 35427.40220283336, "count": 500, "p50": 0.02685, "p95": 0.033412, "p99": 0.051676, "maximum": 0.111527}
+{"method": "scripthash.listunspent", "trial": 0, "group": "empty", "outcome": "ok", "serial_service_rate": 37530.758332991805, "count": 500, "p50": 0.025807999999999998, "p95": 0.029975, "p99": 0.051015, "maximum": 0.08616}
+{"method": "scripthash.get_balance", "trial": 0, "group": "normal", "outcome": "ok", "serial_service_rate": 12869.3897729173, "count": 500, "p50": 0.07575599999999999, "p95": 0.103562, "p99": 0.126755, "maximum": 0.148455}
+{"method": "scripthash.get_history", "trial": 0, "group": "normal", "outcome": "ok", "serial_service_rate": 27253.267448740964, "count": 500, "p50": 0.028624, "p95": 0.086801, "p99": 0.147354, "maximum": 0.208558}
+{"method": "scripthash.listunspent", "trial": 0, "group": "normal", "outcome": "ok", "serial_service_rate": 36065.01021036504, "count": 500, "p50": 0.025157, "p95": 0.043771, "p99": 0.059069, "maximum": 0.100577}
+{"method": "scripthash.get_balance", "trial": 0, "group": "active", "outcome": "ok", "serial_service_rate": 11173.85291600408, "count": 200, "p50": 0.088059, "p95": 0.113069, "p99": 0.137916, "maximum": 0.180045}
+{"method": "scripthash.get_history", "trial": 0, "group": "active", "outcome": "ok", "serial_service_rate": 2170.2270072641186, "count": 200, "p50": 0.375687, "p95": 0.933743, "p99": 1.055399, "maximum": 1.127083}
+{"method": "scripthash.listunspent", "trial": 0, "group": "active", "outcome": "ok", "serial_service_rate": 12821.276343956637, "count": 200, "p50": 0.07061600000000001, "p95": 0.12925, "p99": 0.164375, "maximum": 0.178201}
+{"method": "scripthash.get_balance", "trial": 0, "group": "heavy", "outcome": "ok", "serial_service_rate": 1878.54860179064, "count": 50, "p50": 0.1270705, "p95": 4.101215, "p99": 4.620698, "maximum": 4.620698}
+{"method": "scripthash.get_history", "trial": 0, "group": "heavy", "outcome": "limit", "serial_service_rate": 51.48986331418501, "count": 50, "p50": 0.9917715, "p95": 135.821633, "p99": 196.43728, "maximum": 196.43728}
+{"method": "scripthash.listunspent", "trial": 0, "group": "heavy", "outcome": "ok", "serial_service_rate": 968.5634513642435, "count": 42, "p50": 0.357018, "p95": 3.1837, "p99": 15.606913, "maximum": 15.606913}
+{"method": "scripthash.listunspent", "trial": 0, "group": "heavy", "outcome": "historical_limit", "serial_service_rate": 15489.467162329616, "count": 5, "p50": 0.047949, "p95": 0.142154, "p99": 0.142154, "maximum": 0.142154}
+{"method": "scripthash.listunspent", "trial": 0, "group": "heavy", "outcome": "limit", "serial_service_rate": 2774.9822401136635, "count": 3, "p50": 0.363185, "p95": 0.482907, "p99": 0.482907, "maximum": 0.482907}
+{"method": "block.header", "trial": 1, "group": null, "outcome": "ok", "serial_service_rate": 38925.294419249396, "count": 500, "p50": 0.0241045, "p95": 0.03246, "p99": 0.059771, "maximum": 0.097611}
+{"method": "transaction.get_merkle", "trial": 1, "group": null, "outcome": "ok", "serial_service_rate": 4581.348284752823, "count": 500, "p50": 0.169174, "p95": 0.579175, "p99": 0.758728, "maximum": 1.045962}
+{"method": "headers.subscribe", "trial": 1, "group": null, "outcome": "ok", "serial_service_rate": 37783.299177230874, "count": 500, "p50": 0.024916, "p95": 0.036738, "p99": 0.052217, "maximum": 0.105566}
+{"method": "estimatefee", "trial": 1, "group": null, "outcome": "ok", "serial_service_rate": 40759.180495916946, "count": 500, "p50": 0.022546499999999997, "p95": 0.033202, "p99": 0.050243, "maximum": 0.07013}
+{"method": "transaction.get", "trial": 1, "group": null, "outcome": "ok", "serial_service_rate": 24629.957668738054, "count": 1000, "p50": 0.038110500000000005, "p95": 0.058649, "p99": 0.075751, "maximum": 0.139299}
+{"method": "scripthash.get_balance", "trial": 1, "group": "empty", "outcome": "ok", "serial_service_rate": 28537.07482540875, "count": 500, "p50": 0.032836000000000004, "p95": 0.044212, "p99": 0.058899, "maximum": 0.096078}
+{"method": "scripthash.get_history", "trial": 1, "group": "empty", "outcome": "ok", "serial_service_rate": 39144.41887096066, "count": 500, "p50": 0.022802, "p95": 0.033382, "p99": 0.052388, "maximum": 0.099855}
+{"method": "scripthash.listunspent", "trial": 1, "group": "empty", "outcome": "ok", "serial_service_rate": 39900.38310751844, "count": 500, "p50": 0.022005999999999998, "p95": 0.03233, "p99": 0.05398, "maximum": 0.100947}
+{"method": "scripthash.get_balance", "trial": 1, "group": "normal", "outcome": "ok", "serial_service_rate": 27008.629040909538, "count": 500, "p50": 0.035877, "p95": 0.045845, "p99": 0.057767, "maximum": 0.099635}
+{"method": "scripthash.get_history", "trial": 1, "group": "normal", "outcome": "ok", "serial_service_rate": 35351.52602992959, "count": 500, "p50": 0.02676, "p95": 0.039734, "p99": 0.048921, "maximum": 0.077063}
+{"method": "scripthash.listunspent", "trial": 1, "group": "normal", "outcome": "ok", "serial_service_rate": 36573.3198509447, "count": 500, "p50": 0.0260785, "p95": 0.036067, "p99": 0.050444, "maximum": 0.084046}
+{"method": "scripthash.get_balance", "trial": 1, "group": "active", "outcome": "ok", "serial_service_rate": 23118.466071281397, "count": 200, "p50": 0.040695499999999996, "p95": 0.062336, "p99": 0.079358, "maximum": 0.087171}
+{"method": "scripthash.get_history", "trial": 1, "group": "active", "outcome": "ok", "serial_service_rate": 9327.405891254853, "count": 200, "p50": 0.099415, "p95": 0.17781, "p99": 0.197697, "maximum": 0.267647}
+{"method": "scripthash.listunspent", "trial": 1, "group": "active", "outcome": "ok", "serial_service_rate": 14144.78574397966, "count": 200, "p50": 0.06543650000000001, "p95": 0.112349, "p99": 0.135532, "maximum": 0.158244}
+{"method": "scripthash.get_balance", "trial": 1, "group": "heavy", "outcome": "ok", "serial_service_rate": 20157.819601221887, "count": 50, "p50": 0.048424999999999996, "p95": 0.076693, "p99": 0.086691, "maximum": 0.086691}
+{"method": "scripthash.get_history", "trial": 1, "group": "heavy", "outcome": "limit", "serial_service_rate": 7073.513469313613, "count": 50, "p50": 0.1395595, "p95": 0.182308, "p99": 0.233464, "maximum": 0.233464}
+{"method": "scripthash.listunspent", "trial": 1, "group": "heavy", "outcome": "ok", "serial_service_rate": 3543.4922330868694, "count": 42, "p50": 0.237811, "p95": 0.524644, "p99": 0.645158, "maximum": 0.645158}
+{"method": "scripthash.listunspent", "trial": 1, "group": "heavy", "outcome": "historical_limit", "serial_service_rate": 20201.20399175791, "count": 5, "p50": 0.029765, "p95": 0.129801, "p99": 0.129801, "maximum": 0.129801}
+{"method": "scripthash.listunspent", "trial": 1, "group": "heavy", "outcome": "limit", "serial_service_rate": 5645.401068109882, "count": 3, "p50": 0.208267, "p95": 0.252198, "p99": 0.252198, "maximum": 0.252198}
+{"method": "block.header", "trial": 2, "group": null, "outcome": "ok", "serial_service_rate": 35221.623258951135, "count": 500, "p50": 0.026484, "p95": 0.042209, "p99": 0.056845, "maximum": 0.093713}
+{"method": "transaction.get_merkle", "trial": 2, "group": null, "outcome": "ok", "serial_service_rate": 4309.094038746736, "count": 500, "p50": 0.188535, "p95": 0.611255, "p99": 0.790297, "maximum": 1.47042}
+{"method": "headers.subscribe", "trial": 2, "group": null, "outcome": "ok", "serial_service_rate": 33679.445771040395, "count": 500, "p50": 0.027877, "p95": 0.044813, "p99": 0.067525, "maximum": 0.088394}
+{"method": "estimatefee", "trial": 2, "group": null, "outcome": "ok", "serial_service_rate": 37024.93125581014, "count": 500, "p50": 0.025286999999999997, "p95": 0.03799, "p99": 0.055333, "maximum": 0.064399}
+{"method": "transaction.get", "trial": 2, "group": null, "outcome": "ok", "serial_service_rate": 23359.84948781778, "count": 1000, "p50": 0.041317, "p95": 0.061133, "p99": 0.090338, "maximum": 0.165697}
+{"method": "scripthash.get_balance", "trial": 2, "group": "empty", "outcome": "ok", "serial_service_rate": 27898.306210135062, "count": 500, "p50": 0.0340235, "p95": 0.04827, "p99": 0.06435, "maximum": 0.083144}
+{"method": "scripthash.get_history", "trial": 2, "group": "empty", "outcome": "ok", "serial_service_rate": 40392.035401518646, "count": 500, "p50": 0.023247999999999998, "p95": 0.031018, "p99": 0.049682, "maximum": 0.08123}
+{"method": "scripthash.listunspent", "trial": 2, "group": "empty", "outcome": "ok", "serial_service_rate": 40981.5709154119, "count": 500, "p50": 0.023043, "p95": 0.030777, "p99": 0.046977, "maximum": 0.063548}
+{"method": "scripthash.get_balance", "trial": 2, "group": "normal", "outcome": "ok", "serial_service_rate": 25156.674511020912, "count": 500, "p50": 0.0374695, "p95": 0.051846, "p99": 0.070852, "maximum": 0.113391}
+{"method": "scripthash.get_history", "trial": 2, "group": "normal", "outcome": "ok", "serial_service_rate": 32146.268091517853, "count": 500, "p50": 0.028603, "p95": 0.046847, "p99": 0.061484, "maximum": 0.078135}
+{"method": "scripthash.listunspent", "trial": 2, "group": "normal", "outcome": "ok", "serial_service_rate": 33301.33962630968, "count": 500, "p50": 0.028247, "p95": 0.041928, "p99": 0.052878, "maximum": 0.065922}
+{"method": "scripthash.get_balance", "trial": 2, "group": "active", "outcome": "ok", "serial_service_rate": 21514.94008196762, "count": 200, "p50": 0.046090000000000006, "p95": 0.05372, "p99": 0.067415, "maximum": 0.077434}
+{"method": "scripthash.get_history", "trial": 2, "group": "active", "outcome": "ok", "serial_service_rate": 8673.588826613484, "count": 200, "p50": 0.1015385, "p95": 0.190193, "p99": 0.213546, "maximum": 0.271964}
+{"method": "scripthash.listunspent", "trial": 2, "group": "active", "outcome": "ok", "serial_service_rate": 12725.53627000534, "count": 200, "p50": 0.072099, "p95": 0.120634, "p99": 0.154677, "maximum": 0.164425}
+{"method": "scripthash.get_balance", "trial": 2, "group": "heavy", "outcome": "ok", "serial_service_rate": 17689.847442755654, "count": 50, "p50": 0.0572065, "p95": 0.076191, "p99": 0.080339, "maximum": 0.080339}
+{"method": "scripthash.get_history", "trial": 2, "group": "heavy", "outcome": "limit", "serial_service_rate": 6770.530211053676, "count": 50, "p50": 0.150479, "p95": 0.163764, "p99": 0.164416, "maximum": 0.164416}
+{"method": "scripthash.listunspent", "trial": 2, "group": "heavy", "outcome": "ok", "serial_service_rate": 3514.59935282837, "count": 42, "p50": 0.26323450000000004, "p95": 0.466155, "p99": 0.535504, "maximum": 0.535504}
+{"method": "scripthash.listunspent", "trial": 2, "group": "heavy", "outcome": "historical_limit", "serial_service_rate": 17566.727213319795, "count": 5, "p50": 0.035356, "p95": 0.145009, "p99": 0.145009, "maximum": 0.145009}
+{"method": "scripthash.listunspent", "trial": 2, "group": "heavy", "outcome": "limit", "serial_service_rate": 5336.90075499356, "count": 3, "p50": 0.226892, "p95": 0.248932, "p99": 0.248932, "maximum": 0.248932}
+{"method": "block.header", "trial": 3, "group": null, "outcome": "ok", "serial_service_rate": 39735.015131093765, "count": 500, "p50": 0.023789499999999998, "p95": 0.03241, "p99": 0.042278, "maximum": 0.067525}
+{"method": "transaction.get_merkle", "trial": 3, "group": null, "outcome": "ok", "serial_service_rate": 4556.038305274758, "count": 500, "p50": 0.17792000000000002, "p95": 0.577482, "p99": 0.782753, "maximum": 1.007982}
+{"method": "headers.subscribe", "trial": 3, "group": null, "outcome": "ok", "serial_service_rate": 39103.79115947746, "count": 500, "p50": 0.024155, "p95": 0.031679, "p99": 0.039133, "maximum": 0.09175}
+{"method": "estimatefee", "trial": 3, "group": null, "outcome": "ok", "serial_service_rate": 41440.931008640764, "count": 500, "p50": 0.022446, "p95": 0.028994, "p99": 0.044663, "maximum": 0.098032}
+{"method": "transaction.get", "trial": 3, "group": null, "outcome": "ok", "serial_service_rate": 27837.563585170865, "count": 1000, "p50": 0.0349245, "p95": 0.045625, "p99": 0.077554, "maximum": 0.118641}
+{"method": "scripthash.get_balance", "trial": 3, "group": "empty", "outcome": "ok", "serial_service_rate": 30324.483496718618, "count": 500, "p50": 0.03212, "p95": 0.03741, "p99": 0.041788, "maximum": 0.069529}
+{"method": "scripthash.get_history", "trial": 3, "group": "empty", "outcome": "ok", "serial_service_rate": 42956.32287003221, "count": 500, "p50": 0.022632, "p95": 0.02689, "p99": 0.031579, "maximum": 0.055052}
+{"method": "scripthash.listunspent", "trial": 3, "group": "empty", "outcome": "ok", "serial_service_rate": 44176.71392397011, "count": 500, "p50": 0.0218305, "p95": 0.026299, "p99": 0.030196, "maximum": 0.038882}
+{"method": "scripthash.get_balance", "trial": 3, "group": "normal", "outcome": "ok", "serial_service_rate": 27071.132486717954, "count": 500, "p50": 0.035560999999999995, "p95": 0.046616, "p99": 0.059049, "maximum": 0.090468}
+{"method": "scripthash.get_history", "trial": 3, "group": "normal", "outcome": "ok", "serial_service_rate": 35211.13618378749, "count": 500, "p50": 0.026444000000000002, "p95": 0.039734, "p99": 0.053088, "maximum": 0.074719}
+{"method": "scripthash.listunspent", "trial": 3, "group": "normal", "outcome": "ok", "serial_service_rate": 36725.81162758294, "count": 500, "p50": 0.025978, "p95": 0.035657, "p99": 0.044663, "maximum": 0.067134}
+{"method": "scripthash.get_balance", "trial": 3, "group": "active", "outcome": "ok", "serial_service_rate": 21558.528548504157, "count": 200, "p50": 0.0452885, "p95": 0.060563, "p99": 0.079728, "maximum": 0.098463}
+{"method": "scripthash.get_history", "trial": 3, "group": "active", "outcome": "ok", "serial_service_rate": 8440.094194827252, "count": 200, "p50": 0.107935, "p95": 0.206383, "p99": 0.220569, "maximum": 0.318983}
+{"method": "scripthash.listunspent", "trial": 3, "group": "active", "outcome": "ok", "serial_service_rate": 12642.376867990197, "count": 200, "p50": 0.0724245, "p95": 0.125674, "p99": 0.147003, "maximum": 0.173071}
+{"method": "scripthash.get_balance", "trial": 3, "group": "heavy", "outcome": "ok", "serial_service_rate": 19547.81218931196, "count": 50, "p50": 0.048615, "p95": 0.078986, "p99": 0.118991, "maximum": 0.118991}
+{"method": "scripthash.get_history", "trial": 3, "group": "heavy", "outcome": "limit", "serial_service_rate": 6908.249057300333, "count": 50, "p50": 0.14219900000000002, "p95": 0.175276, "p99": 0.249673, "maximum": 0.249673}
+{"method": "scripthash.listunspent", "trial": 3, "group": "heavy", "outcome": "ok", "serial_service_rate": 3381.610656324735, "count": 42, "p50": 0.2764585, "p95": 0.514936, "p99": 0.576721, "maximum": 0.576721}
+{"method": "scripthash.listunspent", "trial": 3, "group": "heavy", "outcome": "historical_limit", "serial_service_rate": 21520.185934406472, "count": 5, "p50": 0.02731, "p95": 0.12929, "p99": 0.12929, "maximum": 0.12929}
+{"method": "scripthash.listunspent", "trial": 3, "group": "heavy", "outcome": "limit", "serial_service_rate": 5492.956199167268, "count": 3, "p50": 0.23179, "p95": 0.23705, "p99": 0.23705, "maximum": 0.23705}
+{"stage": "hematite-mixed-10.jsonl", "samples": 2, "peak_rss_kb": 23404412, "peak_anon_kb": 187256, "peak_fds": 1127, "cpu_seconds": 0.056093}
+{"n": 10, "trial": 0, "t": 1798618566.2246192, "rps": 29349.397236754252, "count": 240, "p50": 0.219362, "p95": 0.536196, "p99": 0.939734, "maximum": 0.955244}
+{"n": 10, "trial": 1, "t": 1798618566.231402, "rps": 35854.40601350098, "count": 240, "p50": 0.1898825, "p95": 0.552927, "p99": 0.67362, "maximum": 0.709668}
+{"n": 10, "trial": 2, "t": 1798618566.2392023, "rps": 31110.08159785527, "count": 240, "p50": 0.186436, "p95": 0.609361, "p99": 0.698707, "maximum": 0.724395}
+{"n": 10, "trial": 3, "t": 1798618566.245121, "rps": 41309.47596347898, "count": 240, "p50": 0.17276550000000002, "p95": 0.43638, "p99": 0.636923, "maximum": 0.77051}
+{"stage": "hematite-mixed-50.jsonl", "samples": 2, "peak_rss_kb": 25726760, "peak_anon_kb": 188404, "peak_fds": 1179, "cpu_seconds": 0.321391}
+{"n": 50, "trial": 0, "t": 1798618566.964934, "rps": 32665.570137919753, "count": 1200, "p50": 0.889737, "p95": 2.116058, "p99": 2.893701, "maximum": 4.2449}
+{"n": 50, "trial": 1, "t": 1798618566.9971535, "rps": 37784.05342917048, "count": 1200, "p50": 0.8671645, "p95": 2.186499, "p99": 3.072915, "maximum": 3.287283}
+{"n": 50, "trial": 2, "t": 1798618567.0337493, "rps": 33192.703225921374, "count": 1200, "p50": 0.814046, "p95": 2.461749, "p99": 3.093843, "maximum": 4.70825}
+{"n": 50, "trial": 3, "t": 1798618567.0650482, "rps": 38858.570928128545, "count": 1200, "p50": 0.882388, "p95": 1.8796, "p99": 2.262921, "maximum": 3.235867}
+{"stage": "hematite-mixed-200.jsonl", "samples": 3, "peak_rss_kb": 26091328, "peak_anon_kb": 188996, "peak_fds": 1191, "cpu_seconds": 0.919007}
+{"n": 200, "trial": 0, "t": 1798618567.9769309, "rps": 37412.29185057634, "count": 4800, "p50": 4.7186795, "p95": 7.067702, "p99": 7.678695, "maximum": 11.23147}
+{"n": 200, "trial": 1, "t": 1798618568.119547, "rps": 34097.24008627539, "count": 4800, "p50": 4.6688279999999995, "p95": 8.246018, "p99": 22.506502, "maximum": 23.601775}
+{"n": 200, "trial": 2, "t": 1798618568.2432632, "rps": 39374.3643193448, "count": 4800, "p50": 4.4681445, "p95": 6.34501, "p99": 8.332398, "maximum": 9.485529}
+{"n": 200, "trial": 3, "t": 1798618568.3783555, "rps": 35977.15666414767, "count": 4800, "p50": 4.7969065, "p95": 7.853779, "p99": 9.068564, "maximum": 11.532548}
+{"stage": "hematite-mixed-1000.jsonl", "samples": 5, "peak_rss_kb": 31790636, "peak_anon_kb": 190988, "peak_fds": 2193, "cpu_seconds": 4.846619}
+{"n": 1000, "trial": 0, "t": 1798618570.284633, "rps": 36468.2069024995, "count": 24000, "p50": 26.875892999999998, "p95": 30.50999, "p99": 32.095162, "maximum": 47.517843}
+{"n": 1000, "trial": 1, "t": 1798618570.9359047, "rps": 37430.54137256457, "count": 24000, "p50": 25.832531, "p95": 29.20617, "p99": 30.699691, "maximum": 43.898705}
+{"n": 1000, "trial": 2, "t": 1798618571.5667498, "rps": 38630.18198781748, "count": 24000, "p50": 25.296727, "p95": 26.97671, "p99": 28.030136, "maximum": 31.078766}
+{"n": 1000, "trial": 3, "t": 1798618572.2340035, "rps": 36487.12011121335, "count": 24000, "p50": 26.378408999999998, "p95": 30.656962, "p99": 31.113411, "maximum": 32.199978}
+{"stage": "hematite-mixed-2000.jsonl", "samples": 8, "peak_rss_kb": 31840844, "peak_anon_kb": 193976, "peak_fds": 3192, "cpu_seconds": 8.822978}
+{"n": 2000, "trial": 0, "t": 1798618575.1075828, "rps": 35213.85765306003, "count": 48000, "p50": 54.840031499999995, "p95": 60.667856, "p99": 62.147842, "maximum": 71.591134}
+{"n": 2000, "trial": 1, "t": 1798618576.5611732, "rps": 33597.06097614169, "count": 48000, "p50": 58.276071, "p95": 60.858118, "p99": 62.217924, "maximum": 65.341762}
+{"n": 2000, "trial": 2, "t": 1798618578.0112891, "rps": 33551.94391309427, "count": 48000, "p50": 57.788940499999995, "p95": 59.930537, "p99": 60.987909, "maximum": 62.953217}
+{"n": 2000, "trial": 3, "t": 1798618579.476235, "rps": 33209.91222310932, "count": 48000, "p50": 58.9015615, "p95": 63.404987, "p99": 64.403931, "maximum": 66.84359}
