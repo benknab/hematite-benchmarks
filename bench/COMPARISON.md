@@ -32,3 +32,28 @@ Per-method latency includes response parsing; summed wallet call time
 excludes validation between requests. Each repeat statistic is the median
 of three per-pass measurements. Do not extrapolate to concurrent throughput,
 initial sync, crash recovery or the full 3,000-script wallet.
+
+## 2026-12-30 results
+
+`comparison-1204/` contains the eight verified passes, resource snapshots,
+summary and two follow-up ping logs. The input is `results/phase1/current.json.gz`
+after decompression. All 19,840 timed responses agreed. The comparison ran
+12:05:18–13:05:15 UTC. Live tips advanced from 982302 to 982308.
+
+First-pass elapsed time for 2,480 calls was 913.63 s for electrs and
+9.16 s for Hematite. Median repeat elapsed was 888.44 s and 0.235 s
+respectively. The first server can warm shared storage for the second.
+
+Investigate the electrs latency before attributing the difference to
+indexing. A separate `server.ping` check on an established socket sent
+1, 1, 1, 10 and 20 calls per round trip with TCP_NODELAY off, then on.
+Even single pings took 335–461 ms on electrs, while 20-call batches took
+340–347 ms total. For attribution, compare internal server request timing
+with the client timestamps and inspect electrs event-loop and Core RPC
+timings at the same time. If telemetry is unavailable, reproduce on a
+private instance with tracing before drawing conclusions.
+
+The ongoing Hematite soak's pooled p99 rose from 2.98 ms in the preceding
+hour to 19.56 ms during comparison (70,800 calls in each window, excluding
+boundary rounds). Overlap alone cannot establish the cause. Separate this
+interval from the rest of the stability analysis.
