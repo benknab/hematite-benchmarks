@@ -42,10 +42,38 @@ Use the recorded cgroup settings to verify effective limits.
   bytes written per active byte. The sample interval can miss transient peaks.
   Shared page cache and kernel writeback can change I/O attribution.
 
+## Host settings
+
+Use a private Linux host with Docker, cgroup v2, pressure counters and
+Python 3.13. Export the variables needed by the selected script in its
+launch environment. The scripts do not automatically read `.env`.
+Keep local values, credentials, Docker inspection output and raw logs
+outside the repository.
+
+- `LAB_ROOT` denotes the directory used in these instructions. Run scripts
+  from the specified subdirectory; their input paths are relative to it.
+- `CORE_CONTAINER` is the Docker name of a trusted archival Core node.
+  `CORE_NETWORK` is its private Docker network, `CORE_DATADIR` the absolute
+  data directory mounted inside that container, and `CORE_BLOCKS` the
+  absolute host path to the blocks directory. Only the cookie file is
+  passed to the indexer, mounted read-only. Never put its value in Git.
+- `SSD_MOUNT` and `HDD_MOUNT` are the index and block storage mount points.
+  Verify `SSD_UUID` and `HDD_UUID` independently. `INDEX_USER` is the
+  non-root numeric UID:GID allowed to read Core's cookie and blocks and
+  write the disposable index. Build and scan clients use the invoking UID:GID.
+- `IMPORT_CONTAINER` and `LIVE_CONTAINER` name the import and resumed
+  server. `BENCH_PREFIX` defaults to `hematite` for disposable clients;
+  use the same prefix for the notification client and the gate. Use
+  unique names. Set `WATCH_CONTAINERS` to a space-separated list of other
+  containers to monitor. Explicitly export an empty string on an isolated
+  machine without peers. Core and the relevant live server are checked
+  separately. `ELECTRS_CONTAINER` is used by the historical two-server tools.
+- For analysis of raw counters, `SSD_MAJ_MIN` and `HDD_MAJ_MIN` identify
+  devices in the recorded cgroup `io.stat` using `major:minor` notation.
+
 ## Reproduce on the benchmark host
 
-This operator script assumes the specific Linux cgroup v2 host layout in
-`import.py`. Review device names, network, UID, container names, free space,
+Before starting `import.py`, review devices, network, UID, container names, free space,
 mount UUIDs and the empty destination first. Use a fresh directory per run.
 Never reuse the systemd or container name while another run owns it.
 

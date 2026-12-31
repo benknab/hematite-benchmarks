@@ -66,6 +66,11 @@ def group(pid):
 def check_mounts():
     if not SSD.is_mount() or not HDD.is_mount():
         raise RuntimeError("missing external disk")
+    blocks = Path(os.environ["CORE_BLOCKS"])
+    if not blocks.is_absolute() or not blocks.is_dir() or not blocks.resolve().is_relative_to(HDD.resolve()):
+        raise RuntimeError("CORE_BLOCKS must be a directory on the configured block storage mount")
+    if blocks.stat().st_dev != HDD.stat().st_dev:
+        raise RuntimeError("block directory is on an unexpected device")
 
 
 def peer_pressure(neighbors, kind):
