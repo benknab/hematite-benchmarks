@@ -33,9 +33,10 @@ from the dedicated ten-block notification test. The export removes
 notification parameters; the height counts come from the original host log.
 
 The [electrs comparison](COMPARISON.md) overlapped on December 30 from
-12:05:18 to 13:05:15. Soak p99 was 19.56 ms during that window versus
+12:05:18 to 13:05:15. Nearest-rank soak p99 was 19.55 ms during that window versus
 2.98 ms in the preceding window (70,800 reads each, excluding boundary
-rounds). Other work shared the host; the overlap does not establish cause.
+rounds). The earlier comparison note reports 19.56 ms, the next observation
+in the sorted sample. Other work shared the host; the overlap does not establish cause.
 The [mempool sample](FRESHNESS.md) also overlapped at 16:09:32–16:18:11.
 
 The unmodified source files remain on the benchmark host. From the lab
