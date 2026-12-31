@@ -1,0 +1,17 @@
+{"busy": "a914da1745e9b549bd0bfa1a569971c77eba30cd5a4b87", "normal": "76a914c65e96797e2108749188d91fa2bbe19f2d528bc388ac"}
+{"height": 101, "block": "012b7d203a2df16913050e7563730bd9840eac75b144e3b7b03d7b870d8a361c", "non_coinbase": 2070, "bytes": 450993, "elapsed": 0.030596180818974972}
+{"height": 200, "block": "601816b69ab8a6bf2955628122e1125109fc2dfdd3fb47ccdface54a1b1c9b12", "non_coinbase": 207035, "bytes": 48002873, "elapsed": 2.6815852727741003}
+{"height": 300, "block": "2be52c500362255a8202a763e104e5ae35c426d420d07300a504729667e19a2d", "non_coinbase": 414071, "bytes": 96035225, "elapsed": 5.305914552882314}
+{"height": 400, "block": "620ca4dffd23ef480f0397b1e8f890a8f8f065993745e77a5459ce1544a5e2c5", "non_coinbase": 621107, "bytes": 144067577, "elapsed": 8.018147294409573}
+{"height": 500, "block": "21641df8fa59f51e6b0a113b7a8ec7676ca6d9ee0ff152e3b3eb506781afec8d", "non_coinbase": 828142, "bytes": 192099697, "elapsed": 10.66589720081538}
+{"height": 600, "block": "732dfb9a110de7ff037d5e0ae7d75817d0adb6a52e3d8537ad4ddf3bea8a7760", "non_coinbase": 1035178, "bytes": 240132049, "elapsed": 13.352046160958707}
+{"height": 700, "block": "7ce3e76748aec9f466ffc689177a29fa9b46349b09f330871e351d18a527c1c4", "non_coinbase": 1242214, "bytes": 288164401, "elapsed": 16.038047385402024}
+{"height": 800, "block": "1639a484b6950a0c464e5683fe81dad851cdf029d824079605f37374490070cd", "non_coinbase": 1449250, "bytes": 336196753, "elapsed": 18.726519501768053}
+{"height": 900, "block": "15ac7ea1d6617ab317b2ba438e131d72c04a9b187cab8aeec79ec7bf7f546d06", "non_coinbase": 1656285, "bytes": 384228873, "elapsed": 21.44161777291447}
+{"height": 1000, "block": "7ca9b7c4dee91f256725b28e1fd599676f8dddfb291ee08d7e94105913104bfe", "non_coinbase": 1863321, "bytes": 432261225, "elapsed": 24.268519463948905}
+{"height": 1100, "block": "172aec132c6e86b91fb3a15bf8422870244556fa57530a3c4d693ed184c23b17", "non_coinbase": 2070357, "bytes": 480293577, "elapsed": 26.988145724870265}
+{"height": 1200, "block": "1addca2d3bd2b615e234acb3191710873cc574dc5f4feea350571943a019d6de", "non_coinbase": 2277392, "bytes": 528325697, "elapsed": 29.726292822510004}
+{"height": 1300, "block": "565b988016525e6cac456218c160ca623ee8c81fad70aa7d804c218b35116dcd", "non_coinbase": 2484428, "bytes": 576358049, "elapsed": 32.45718375593424}
+{"height": 1400, "block": "20f278e5f4253550a6e1131b0185c483634c5703f00d95f391124cacabcb2791", "non_coinbase": 2691464, "bytes": 624390401, "elapsed": 35.16679091192782}
+{"height": 1500, "block": "7e9df68592667bce0be2ecc68107d15a1166034067f427d5f896cbfdf1f17478", "non_coinbase": 2898500, "bytes": 672422753, "elapsed": 38.01840368565172}
+{"time": 1798600251, "txcount": 2900001, "window_final_block_hash": "7e9df68592667bce0be2ecc68107d15a1166034067f427d5f896cbfdf1f17478", "window_final_block_height": 1500, "window_block_count": 1499, "window_interval": 250, "window_tx_count": 2899999, "txrate": 11599.996}

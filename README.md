@@ -7,7 +7,7 @@ Measurements and methods for Bitcoin mainnet.
 1. [Can Hematite index mainnet, stay current and answer correctly?](bench/Q1.md)
    One full import, a 24-hour workload and independent Bitcoin Core checks.
 2. [How does the published regtest workload scale to mainnet?](bench/Q2.md)
-   Experimental design. Paired trials are pending.
+   284 trials across 17 repeated methods, randomized samples and sustained reads.
 3. [What does a wallet experience?](bench/LIVE.md)
    Preliminary workloads and [mempool measurements](bench/FRESHNESS.md).
 
