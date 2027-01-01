@@ -84,14 +84,43 @@ mkdir -m 700 private
 gzip -dc "$data/wallet.json.gz" > private/wallet.json
 ```
 
-Run `python3 run.py pilot`, then `first`, `paired` and `mixed` as separate
-invocations. `first` is a warm-up. It pauses between batches when Linux
+The original order, excluding interrupted runs, was:
+
+```sh
+unset PRESSURE_AWARE
+python3 run.py pilot
+python3 run.py paired 10-1 10-4 100-4 100-1 1000-1
+export PRESSURE_AWARE=1
+python3 run.py paired 1000-4
+python3 update_fixture.py
+mv private/wallet.json private/selection.json
+mv private/updated.json private/wallet.json
+python3 run.py paired 3000-4 3000-1 10000-1 10000-4
+python3 run.py mixed
+```
+
+The fixture update replays a second receipt at output 0 in block 982539.
+Core's block JSON showed a matching script hash at index 9783. The first
+3,000-key group caught the changed subscription and was excluded in full.
+No earlier fixed-size group used that key. The update script expects the
+archived sample; independently drawn samples need their own checks.
+
+`first` was an unsuccessful warm-up. It pauses between batches when Linux
 memory full PSI avg10 reaches 1.5%. The supervisor checks available RAM,
 pressure, container health, identity and restarts every three seconds.
-It stops the benchmark client at 2% full avg60, 5% full avg10 during
+Originally it stopped the benchmark client at 2% full avg60, 5% full avg10 during
 warm-up or 2% full avg10 in timed runs, or at 8 GiB available memory.
-The pilot and aborted attempts predated the warm-up pause and avg60 check.
-Keep separate directories for any retries.
+The pilot and first two aborted attempts predated the warm-up pause and avg60 check.
+After the interrupted four-client run, `PRESSURE_AWARE=1` made clients
+pause before each batch while full avg10 was at least 1%, checking once
+per second. The supervisor then stopped clients at 8% full avg10 or 4%
+full avg60, keeping the RAM and service checks. This allows time for
+pressure to fall while clients are idle. All pauses count toward elapsed
+times. `wallets.csv` shows affected sessions and total pause times summed
+across clients. The pressure check itself costs time even when there is
+no pause. Original unpaced clients omitted pause accounting and used
+180 s round and 600 s queue timeouts (now 900 and 1,800 s). The scripts
+apply no limits to Hematite. Keep separate directories for any retries.
 
 `paired` runs five rounds at each size with one and four processes, alternating
 which concurrency goes first by size. Workers synchronize at each round.

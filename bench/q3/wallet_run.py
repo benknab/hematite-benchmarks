@@ -178,8 +178,10 @@ def restore(selected, record):
         stage("refresh")
         phases["usable"] = (last-start)/1e6
         record.update(bytes=c.read,requests=c.calls)
+        record["usable_pause_ms"] = c.pause_ns/1e6
         assert c.scripts("get_balance",keys)==balances
         assert c.scripts("listunspent",keys)==lists
+        record["refresh_pause_ms"] = c.pause_ns/1e6-record["usable_pause_ms"]
         c.close()
         stage("reconnect")
         c = Client()
@@ -187,6 +189,7 @@ def restore(selected, record):
         assert tip["height"]>=first_tip["height"]
         discover(c,chains,expected)
         stage("complete")
+        record["reconnect_pause_ms"] = c.pause_ns/1e6
         record.update(tip=tip["height"],tip_start=first_tip["height"])
     finally:
         c.close()
@@ -203,7 +206,7 @@ def worker(worker_id,n,mode,queue,barrier,stop):
             offset = worker_id*2500
             selected = (rows[offset:]+rows[:offset])[:size]
             if trial==0 or mode!="mixed":
-                barrier.wait(timeout=180)
+                barrier.wait(timeout=900)
             record = dict(size=size,mode=mode,trial=trial,clients=n,worker=worker_id,start=time.time())
             try:
                 restore(selected,record)
@@ -235,7 +238,7 @@ if __name__=="__main__":
         stop.set()
     left = n
     while left:
-        r = queue.get(timeout=600)
+        r = queue.get(timeout=1800)
         if r is None:
             left -= 1
         else:

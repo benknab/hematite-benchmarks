@@ -1,0 +1,5 @@
+{"lo": 180000, "hi_exclusive": 350000, "counts": {"screened": 5597, "other_history": 2370, "limit": 723}, "eligible": 2504, "kinds": {"pubkeyhash": 2494, "scripthash": 6}}
+{"lo": 350000, "hi_exclusive": 600000, "counts": {"screened": 4981, "limit": 684, "other_history": 1767}, "eligible": 2530, "kinds": {"scripthash": 440, "pubkeyhash": 1963, "witness_v0_keyhash": 96, "witness_v0_scripthash": 1}}
+{"lo": 600000, "hi_exclusive": 850000, "counts": {"other_history": 2160, "screened": 5520, "limit": 860}, "eligible": 2500, "kinds": {"scripthash": 1045, "witness_v0_keyhash": 661, "pubkeyhash": 678, "witness_v1_taproot": 74, "witness_v0_scripthash": 42}}
+{"lo": 980519, "hi_exclusive": 982391, "counts": {"limit": 668, "screened": 6120, "other_history": 2928, "mempool": 9}, "eligible": 2515, "kinds": {"witness_v0_keyhash": 1760, "witness_v1_taproot": 333, "scripthash": 166, "witness_v0_scripthash": 151, "pubkeyhash": 90}}
+{"top": 982535, "tip": "00000000000000000001b08125b31cf45b6bf814245a08051a23c8e4989cd984", "seed": 2027010301, "heights": 5397, "scripts": 10000, "histories": {"2": 9307, "1": 693}}

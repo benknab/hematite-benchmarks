@@ -24,7 +24,10 @@ def health():
     assert ram > 8*1024**2
     psi = Path("/proc/pressure/memory").read_text().splitlines()[1].split()
     short,long = [float(field.split("=")[1]) for field in psi[1:3]]
-    assert long<2 and short<(5 if sys.argv[1]=="first" else 2),(short,long)
+    if env.get("PRESSURE_AWARE"):
+        assert long<4 and short<8,(short,long)
+    else:
+        assert long<2 and short<(5 if sys.argv[1]=="first" else 2),(short,long)
     return [(app["Id"],app["State"]["Pid"],app["RestartCount"]) for app in apps]
 
 
@@ -38,6 +41,8 @@ def test(label,size,n,count):
         cmd += ["-v",f"{Path(src).resolve()}:/{Path(src).name}:ro"]
     if label=="first":
         cmd += ["-e","WARMUP=1"]
+    elif env.get("PRESSURE_AWARE"):
+        cmd += ["-e","PRESSURE_AWARE=1"]
     cmd += [image,"python","-B","/wallet_run.py",str(size),str(n),str(count)]
     with open(f"{label}-{size}-{n}.jsonl","xb") as f, subprocess.Popen(cmd,stdout=f) as proc:
         try:
@@ -63,6 +68,8 @@ elif sys.argv[1]=="first":
 elif sys.argv[1]=="paired":
     for i,size in enumerate([10,100,1000,3000,10000]):
         for n in ((1,4) if i%2==0 else (4,1)):
+            if len(sys.argv)>2 and f"{size}-{n}" not in sys.argv[2:]:
+                continue
             test("paired",size,n,5)
 elif sys.argv[1]=="mixed":
     test("sustained","mixed",4,60)

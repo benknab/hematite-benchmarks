@@ -46,7 +46,7 @@ for n in (1,4):
 write("payments",pay)
 
 sizes = [10,100,1000,3000,10000]
-files = ["pilot-10-1","first-10000-1"]+[f"paired-{size}-{n}" for size in sizes for n in (1,4)]
+files = ["pilot-10-1"]+[f"paired-{size}-{n}" for size in sizes for n in (1,4)]
 files.append("sustained-mixed-4")
 summary = []
 components = []
@@ -70,6 +70,12 @@ for label in files:
         for phase in g[0]["ms"]:
             components.append(dict(**key,phase=phase,**latency([r["ms"][phase] for r in g])))
         summary.append(dict(**key,run_seconds=round(run["seconds"],3),watched=g[0]["watched"],
+            pressure_aware=int("usable_pause_ms" in g[0]),
+            paused_sessions=sum(any(r.get(k+"_pause_ms",0) for k in ("usable","refresh","reconnect")) for r in g),
+            **{k+"_pause_total_ms":round(sum(r.get(k+"_pause_ms",0) for r in g),3)
+               for k in ("usable","refresh","reconnect")},
+            first_round_median_ms=round(median(r["ms"]["usable"] for r in g if r["trial"]==0),3) if mode!="mixed" else "",
+            later_rounds_median_ms=round(median(r["ms"]["usable"] for r in g if r["trial"]>0),3) if label.startswith("paired") else "",
             **{f"median_{k}":median(r[k] for r in g) for k in
                ("entries","transactions","headers","utxos","bytes","raw_bytes","requests")},
             **latency([r["ms"]["usable"] for r in g]),

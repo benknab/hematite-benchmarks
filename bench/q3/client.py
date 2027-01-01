@@ -24,6 +24,7 @@ class Client:
         self.file = self.sock.makefile("rb")
         self.notifications = []
         self.read = self.calls = 0
+        self.pause_ns = 0
         self.stage = "connect"
         assert self.batch("server.version",[["wallet-bench","1.4"]])[0][1] == "1.4"
 
@@ -41,13 +42,15 @@ class Client:
     def batch(self,method,params,allow_errors=False):
         results = []
         for i in range(0,len(params),20):
-            if os.getenv("WARMUP"):
+            if os.getenv("WARMUP") or os.getenv("PRESSURE_AWARE"):
                 while True:
                     with open("/proc/pressure/memory") as f:
                         full = float(f.readlines()[1].split()[1].split("=")[1])
-                    if full < 1.5:
+                    if full < (1.5 if os.getenv("WARMUP") else 1):
                         break
+                    start_pause = time.monotonic_ns()
                     time.sleep(1)
+                    self.pause_ns += time.monotonic_ns()-start_pause
             batch = [dict(id=j,method=method,params=p) for j,p in enumerate(params[i:i+20])]
             self.sock.sendall(json.dumps(batch if len(batch)>1 else batch[0],separators=(",",":")).encode()+b"\n")
             self.calls += len(batch)
