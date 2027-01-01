@@ -73,17 +73,6 @@ def check_mounts():
         raise RuntimeError("block directory is on an unexpected device")
 
 
-def peer_pressure(neighbors, kind):
-    readings = {}
-    for name, path in neighbors.items():
-        try:
-            readings[name] = pressure(path / f"{kind}.pressure")
-        except OSError:
-            # A peer's cgroup can disappear during a deployment.
-            continue
-    return readings
-
-
 def verify_resume(index, cli):
     if not index:
         raise RuntimeError("no checkpoint to resume")
@@ -126,8 +115,7 @@ def main():
         if cmd("findmnt", "-no", "UUID", str(path)) != os.environ[key]:
             raise RuntimeError("unexpected mount")
     core = json.loads(docker("inspect", os.environ["CORE_CONTAINER"]))[0]
-    watched = json.loads(docker("inspect", os.environ["CORE_CONTAINER"], *os.environ["WATCH_CONTAINERS"].split()))
-    neighbors = {str(i): group(app["State"]["Pid"]) for i, app in enumerate(watched)}
+    core_group = group(core["State"]["Pid"])
     ip = core["NetworkSettings"]["Networks"][os.environ["CORE_NETWORK"]]["IPAddress"]
     cookie = next(m["Source"] for m in core["Mounts"]
                   if m["Destination"] == os.environ["CORE_DATADIR"]) + "/.cookie"
@@ -183,13 +171,11 @@ def main():
         with (out / "samples.jsonl").open("x", buffering=1) as log:
             while True:
                 h = host()
-                h["neighbor_io"] = peer_pressure(neighbors, "io")
-                h["neighbor_memory"] = peer_pressure(neighbors, "memory")
                 # The REST path moves undo reads into Core. These shared counters
                 # also include ordinary node activity, including other clients.
                 for key in ("cpu.stat", "io.stat"):
                     try:
-                        h["core_" + key] = (neighbors["0"] / key).read_text().strip()
+                        h["core_" + key] = (core_group / key).read_text().strip()
                     except OSError:
                         pass
                 stats = {k: (cg / k).read_text().strip() for k in (

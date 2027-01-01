@@ -15,7 +15,7 @@ def inspect():
         os.environ["CORE_CONTAINER"], *os.environ["WATCH_CONTAINERS"].split()]))
     for app in apps:
         state = app["State"]
-        assert state["Running"] and state.get("Health", {}).get("Status") != "unhealthy", app["Name"]
+        assert state["Running"] and state.get("Health", {}).get("Status") != "unhealthy"
     assert not apps[0]["HostConfig"]["PortBindings"]
     return apps[0]
 
@@ -55,7 +55,7 @@ def run(mode, n):
             if proc.poll() is None:
                 subprocess.run(["docker", "stop", name])
                 proc.wait()
-    print(time.time(), name, "complete", flush=True)
+    print(time.time(), label, "complete", flush=True)
 
 
 os.umask(0o077)

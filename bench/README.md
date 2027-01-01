@@ -70,6 +70,9 @@ outside the repository.
   separately. `ELECTRS_CONTAINER` is used by the historical two-server tools.
 - For analysis of raw counters, `SSD_MAJ_MIN` and `HDD_MAJ_MIN` identify
   devices in the recorded cgroup `io.stat` using `major:minor` notation.
+- For the [paired replay](PHASE1.md), set `BUILD_IMAGE` to a local build
+  image with Clang 16 and LLD 16 and `STOCK_INDEX` to the absolute path
+  of the read-only stock `mainnet` directory.
 
 ## Reproduce on the benchmark host
 
@@ -103,7 +106,7 @@ systemd-run --user --unit=hematite-bench --working-directory="$PWD" \
   --setenv=SSD_UUID="$SSD_UUID" --setenv=HDD_UUID="$HDD_UUID" \
   --setenv=SSD_MOUNT --setenv=HDD_MOUNT --setenv=CORE_BLOCKS --setenv=INDEX_USER \
   --setenv=CORE_CONTAINER --setenv=CORE_DATADIR --setenv=CORE_NETWORK \
-  --setenv=WATCH_CONTAINERS --setenv=IMPORT_CONTAINER \
+  --setenv=IMPORT_CONTAINER \
   -p "ExecStopPost=/usr/bin/docker stop -t 20 ${IMPORT_CONTAINER:?}" \
   /usr/bin/python3 -u "$PWD/import.py"
 ```
@@ -111,8 +114,8 @@ systemd-run --user --unit=hematite-bench --working-directory="$PWD" \
 Inspect `journalctl --user -u hematite-bench`, `docker logs "$IMPORT_CONTAINER"`
 and `python3 report.py run-<timestamp>`. Stop with
 `systemctl --user stop hematite-bench`. No automatic restart. Preserve the
-stopped container and raw run directory privately; metadata includes local
-paths and network details. A sampled Core height match starts `probe.py`.
+stopped container and raw run directory privately; metadata includes
+hardware details and local paths. A sampled Core height match starts `probe.py`.
 It checks the corresponding block hash after the listeners start, then times
 64 seeded random block heights and one random transaction per block over
 Electrum and Esplora. Core supplies expected values and may warm disk pages.

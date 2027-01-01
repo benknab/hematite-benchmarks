@@ -33,7 +33,7 @@ def report(run):
         print("last sample UTC epoch", last["time"], "elapsed_s", round(last["elapsed"], 1))
         print("last sampled height", last["index"].get("height", "unavailable"))
         print("peak bytes", peaks)
-        print("host", last["host"])
+        print("host", {k: last["host"][k] for k in ("available", "memory_stall", "io_stall")})
         print(last["cgroup"]["io.stat"])
         print(last["cgroup"]["memory.events"])
     print("Core height matched:", (run / "tip.json").exists())
